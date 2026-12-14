@@ -1,10 +1,140 @@
+<div align="center">
+
+<img src="public/icon.svg" width="96" alt="Qiraat Voice Lab logo" />
+
 # Qiraat Voice Lab
 
-**See the voice. Understand the voice. Train your own voice.**
+### See the voice. Understand the voice. Train your own voice.
 
-An offline-first voice analysis and recitation training studio that runs entirely in your browser. There is no account, no cloud and no upload: all audio stays on your device. Run it with `npm start` and everything is also kept as ordinary files in a folder on your computer (see *Your library folder*).
+An offline-first studio for learning Quran recitation by ear *and* by eye.<br/>
+Pick a reciter you admire, watch their melody unfold note by note, then recite and see exactly where you matched.
 
-## The experience (v2)
+![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5e6b3a?style=flat-square)
+![Offline first](https://img.shields.io/badge/offline-first-8fa286?style=flat-square)
+![Private](https://img.shields.io/badge/audio-stays%20on%20your%20device-b9694a?style=flat-square)
+![React 19](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)
+
+[Quick start](#run-it) · [Features](#features) · [How it works](#how-it-works) · [Develop](#develop) · [Architecture](docs/ARCHITECTURE.md)
+
+<br/>
+
+<img src="docs/images/hero-compare.png" alt="The reciter's melody (olive) and your take (terracotta) on one pitch chart, with every note checked" width="100%" />
+
+<sub>The reciter's melody (olive) and your take (terracotta) on one chart: every held note named, timed and checked ✓</sub>
+
+</div>
+
+---
+
+## Why
+
+Learning a recitation usually means listening again and again and hoping you heard the melody right. Qiraat Voice Lab turns the voice into something you can *see*: where the reciter rises and falls, which notes they hold and for how long, where they use vibrato, and where your own voice goes higher or lower than theirs. No account, no cloud, no upload. Everything runs on your device.
+
+## Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🎧 Bring any recitation
+Drop in an MP3, WAV, M4A, OGG, MP4 or WebM file, or paste a YouTube link. Links are downloaded on your own computer by the local helper; nothing goes through a third-party service.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/images/import.png" alt="Import screen: choose a voice to learn from" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/images/reciter-chart.png" alt="The reciter's pitch chart with note boxes, held notes, vibrato and registers" />
+
+</td>
+<td width="50%" valign="top">
+
+### 🎼 See the melody, note by note
+The reciter's voice becomes a line on a pitch chart. Every note they hold gets a box with its name and cents (maqam steps such as three-quarter tones stay where the reciter puts them), held notes show their length and whether they were steady or used vibrato, and high, middle and low voice are shaded. The current note lights up like a karaoke bar as it plays.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🎙️ Recite along with live feedback
+Record a **practice run** at your own pace, or turn on **live feedback**: the reciter plays and your voice is drawn over theirs as you go. Slow the reciter down to 0.5× without changing the pitch.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/images/live-feedback.png" alt="Live feedback while reciting with the reciter" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/images/insight.png" alt="An insight marker explaining where your pitch was higher and how to practise it" />
+
+</td>
+<td width="50%" valign="top">
+
+### 💡 Insights you can act on
+After each take your voice is aligned with the reciter's (DTW), and every phrase is marked close or *practise*. Tap a marker to see what the reciter did, what you did, how to improve, and a practice exercise, with replay, both-in-turn and slow-loop buttons.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/images/analysis-summary.png" alt="Your recitation analysis: overall match, key insights and an improvement tip" width="100%" />
+<sub>After every take: an overall match, a checklist, key insights with time links, and one improvement tip with a <i>Practise this section</i> button.</sub>
+</div>
+
+<br/>
+
+<table>
+<tr>
+<td width="34%" valign="top" align="center">
+<img src="docs/images/mobile.png" alt="Qiraat Voice Lab on a phone" width="260" />
+</td>
+<td width="66%" valign="top">
+
+### 📱 Works on phones, works offline
+The whole app is one self-contained HTML file. Load it once and it keeps working with no internet; install it from the browser menu like an app.
+
+### 🔒 Private by design
+There is no server to send audio to. Recitations, your takes and analyses stay in the browser, and with `npm start` they are also saved as ordinary files in `~/Documents/Qiraat Voice Lab`.
+
+### 🎛️ Show only what you need
+The **Show ▾** menu turns each chart layer on or off, down to *Just the voices*.
+
+### 🔬 Explore the details
+Behind **Explore details**: Hz, notes, a note-scale spectrogram, comparison metrics, practice history and printable HTML reports.
+
+</td>
+</tr>
+</table>
+
+> [!NOTE]
+> Qiraat Voice Lab measures pitch and timing only. It does **not** judge Tajweed, makharij or pronunciation, and it never auto-classifies maqam. Please learn those from a qualified teacher.
+
+## How it works
+
+```
+ Recitation file / link ─► decode (16 kHz mono) ─► pitch (YIN + Viterbi) ─► notes, phrases, registers ─┐
+                                                                                                        ├─► DTW alignment ─► insights + coaching
+ Your microphone ─► AudioWorklet ─► live pitch + online alignment ─► your take ─────────────────────────┘
+```
+
+All signal processing is hand-written TypeScript with no dependencies: YIN pitch candidates with Viterbi tracking (no octave jumps), FFT spectrograms, multiscale dynamic time warping, and an insights engine that only reports what it measured. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full pipeline.
+
+<details>
+<summary><b>Full tour of the chart and practice flow</b></summary>
+
+<br/>
 
 One screen: import a recitation ("Choose a voice to learn from"), and the reciter's voice becomes an olive line on a pitch-over-time chart (Hz scale on the left). Silence leaves gaps; uncertain pitch is drawn faint and dashed. The chart also shows:
 
@@ -32,6 +162,8 @@ Press record:
 **Speed** (0.5×–1.5×, under the chart): slow the reciter down to follow the pitch and loudness on the chart; the pitch itself is unchanged. Live feedback plays the reciter at the chosen speed too.
 
 When you stop, your take is aligned by DTW and you get **Your recitation analysis** plus markers on the path: an **overall match** (the share of your voiced audio in phrases that followed the reciter closely, the same rule as the headline) with a checklist for pitch alignment, transitions, held notes and phrasing; **key insights** with time links; and an **improvement tip** for the biggest issue with a *Practise this section* button. Tap a marker for what happened, reciter vs you, how to improve, and a practice exercise, with replay, both-in-turn and slow-loop buttons. Hz, notes, spectrograms and measurements sit behind **Explore details**.
+
+</details>
 
 ## Run it
 
