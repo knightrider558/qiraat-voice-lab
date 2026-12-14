@@ -6,91 +6,91 @@
 
 ### See the voice. Understand the voice. Train your own voice.
 
-An offline-first studio for learning Quran recitation by ear *and* by eye.<br/>
-Pick a reciter you admire, watch their melody unfold note by note, then recite and see exactly where you matched.
+Learn Quran recitation by ear *and* by eye.<br/>
+Pick a reciter you love, see their melody note by note, then recite and see exactly where you matched.
 
 ![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5e6b3a?style=flat-square)
-![Offline first](https://img.shields.io/badge/offline-first-8fa286?style=flat-square)
-![Private](https://img.shields.io/badge/audio-stays%20on%20your%20device-b9694a?style=flat-square)
-![React 19](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![Works offline](https://img.shields.io/badge/works-offline-8fa286?style=flat-square)
+![Private](https://img.shields.io/badge/your%20voice-stays%20on%20your%20device-b9694a?style=flat-square)
 
-[Quick start](#run-it) · [Features](#features) · [How it works](#how-it-works) · [Develop](#develop) · [Architecture](docs/ARCHITECTURE.md)
+[Get started](#get-started) · [What you can do](#what-you-can-do) · [Technical details](#technical-details)
 
 <br/>
 
-<img src="docs/images/hero-compare.png" alt="The reciter's melody (olive) and your take (terracotta) on one pitch chart, with every note checked" width="100%" />
+<img src="docs/images/hero-compare.png" alt="The reciter's melody (green) and your recitation (orange) on one chart, with every note checked" width="100%" />
 
-<sub>The reciter's melody (olive) and your take (terracotta) on one chart: every held note named, timed and checked ✓</sub>
+<sub>The reciter's melody (green) and your recitation (orange) on one chart. Every note you got right gets a ✓.</sub>
 
 </div>
 
 ---
 
-## Why
+## What is it?
 
-Learning a recitation usually means listening again and again and hoping you heard the melody right. Qiraat Voice Lab turns the voice into something you can *see*: where the reciter rises and falls, which notes they hold and for how long, where they use vibrato, and where your own voice goes higher or lower than theirs. No account, no cloud, no upload. Everything runs on your device.
+When you learn a recitation, you usually listen again and again and hope you heard the melody right. **Qiraat Voice Lab lets you see it.** It shows where the reciter's voice rises and falls, which notes they hold and for how long, and after you recite, where your voice went higher or lower than theirs, with simple tips to practise.
 
-## Features
+No sign-up. No internet needed. Your recordings never leave your computer.
+
+## What you can do
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🎧 Bring any recitation
-Drop in an MP3, WAV, M4A, OGG, MP4 or WebM file, or paste a YouTube link. Links are downloaded on your own computer by the local helper; nothing goes through a third-party service.
+### 🎧 1. Choose a reciter
+Drop in any audio or video recording, or paste a YouTube link.
 
 </td>
 <td width="50%" valign="top">
 
-<img src="docs/images/import.png" alt="Import screen: choose a voice to learn from" />
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<img src="docs/images/reciter-chart.png" alt="The reciter's pitch chart with note boxes, held notes, vibrato and registers" />
-
-</td>
-<td width="50%" valign="top">
-
-### 🎼 See the melody, note by note
-The reciter's voice becomes a line on a pitch chart. Every note they hold gets a box with its name and cents (maqam steps such as three-quarter tones stay where the reciter puts them), held notes show their length and whether they were steady or used vibrato, and high, middle and low voice are shaded. The current note lights up like a karaoke bar as it plays.
+<img src="docs/images/import.png" alt="Choose a voice to learn from" />
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-### 🎙️ Recite along with live feedback
-Record a **practice run** at your own pace, or turn on **live feedback**: the reciter plays and your voice is drawn over theirs as you go. Slow the reciter down to 0.5× without changing the pitch.
+<img src="docs/images/reciter-chart.png" alt="The reciter's melody drawn as a line with every note marked" />
 
 </td>
 <td width="50%" valign="top">
 
-<img src="docs/images/live-feedback.png" alt="Live feedback while reciting with the reciter" />
+### 🎼 2. See the melody
+The reciter's voice becomes a line you can follow. Every note they hold is marked and named, long notes show how long they last, and the note playing right now lights up as you listen. You can slow the reciter down without changing their pitch.
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-<img src="docs/images/insight.png" alt="An insight marker explaining where your pitch was higher and how to practise it" />
+### 🎙️ 3. Recite
+Recite on your own, or along with the reciter and watch your voice appear on the same chart as you go.
 
 </td>
 <td width="50%" valign="top">
 
-### 💡 Insights you can act on
-After each take your voice is aligned with the reciter's (DTW), and every phrase is marked close or *practise*. Tap a marker to see what the reciter did, what you did, how to improve, and a practice exercise, with replay, both-in-turn and slow-loop buttons.
+<img src="docs/images/live-feedback.png" alt="Reciting along with the reciter" />
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/images/insight.png" alt="A tip showing where your voice was higher and how to practise it" />
+
+</td>
+<td width="50%" valign="top">
+
+### 💡 4. See how you did
+Each phrase is marked **close** or **practise**. Tap any spot to hear the reciter and yourself side by side, read what to change, and practise just that part slowly.
 
 </td>
 </tr>
 </table>
 
 <div align="center">
-<img src="docs/images/analysis-summary.png" alt="Your recitation analysis: overall match, key insights and an improvement tip" width="100%" />
-<sub>After every take: an overall match, a checklist, key insights with time links, and one improvement tip with a <i>Practise this section</i> button.</sub>
+<img src="docs/images/analysis-summary.png" alt="Your recitation summary: overall match, key moments and one tip" width="100%" />
+<sub>After every recitation: your overall match, the key moments, and one clear tip to work on next.</sub>
 </div>
 
 <br/>
@@ -102,26 +102,46 @@ After each take your voice is aligned with the reciter's (DTW), and every phrase
 </td>
 <td width="66%" valign="top">
 
-### 📱 Works on phones, works offline
-The whole app is one self-contained HTML file. Load it once and it keeps working with no internet; install it from the browser menu like an app.
+### 📱 Works on your phone too
+Open it once and it keeps working without internet. You can add it to your home screen like an app.
 
-### 🔒 Private by design
-There is no server to send audio to. Recitations, your takes and analyses stay in the browser, and with `npm start` they are also saved as ordinary files in `~/Documents/Qiraat Voice Lab`.
+### 🔒 Private
+Your recordings and results stay on your own device. Nothing is uploaded anywhere.
 
-### 🎛️ Show only what you need
-The **Show ▾** menu turns each chart layer on or off, down to *Just the voices*.
-
-### 🔬 Explore the details
-Behind **Explore details**: Hz, notes, a note-scale spectrogram, comparison metrics, practice history and printable HTML reports.
+### 📈 Track your progress
+Every recitation is saved, so you can go back, listen again and see how you are improving.
 
 </td>
 </tr>
 </table>
 
 > [!NOTE]
-> Qiraat Voice Lab measures pitch and timing only. It does **not** judge Tajweed, makharij or pronunciation, and it never auto-classifies maqam. Please learn those from a qualified teacher.
+> Qiraat Voice Lab looks at **melody and timing only**. It cannot check Tajweed or pronunciation. Please learn those from a qualified teacher.
 
-## How it works
+## Get started
+
+1. Install [Node.js](https://nodejs.org) (version 18 or newer).
+2. Download this project (green **Code** button → *Download ZIP*, or `git clone`).
+3. Open a terminal in the project folder and run:
+
+```
+npm install
+npm run build
+npm start
+```
+
+4. Open **http://localhost:8080** in Chrome, Edge or Safari, and choose a recitation.
+
+Want to use YouTube links? Also install [yt-dlp](https://github.com/yt-dlp/yt-dlp) (on a Mac: `brew install yt-dlp`).
+
+---
+
+## Technical details
+
+<details>
+<summary><b>How it works (audio pipeline)</b></summary>
+
+<br/>
 
 ```
  Recitation file / link ─► decode (16 kHz mono) ─► pitch (YIN + Viterbi) ─► notes, phrases, registers ─┐
@@ -129,10 +149,12 @@ Behind **Explore details**: Hz, notes, a note-scale spectrogram, comparison metr
  Your microphone ─► AudioWorklet ─► live pitch + online alignment ─► your take ─────────────────────────┘
 ```
 
-All signal processing is hand-written TypeScript with no dependencies: YIN pitch candidates with Viterbi tracking (no octave jumps), FFT spectrograms, multiscale dynamic time warping, and an insights engine that only reports what it measured. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full pipeline.
+All signal processing is hand-written TypeScript with no dependencies: YIN pitch candidates with Viterbi tracking (no octave jumps), FFT spectrograms, multiscale dynamic time warping, and an insights engine that only reports what it measured. Built with React 19, TypeScript and esbuild into one self-contained `index.html`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design, data model, pipeline and limitations.
+
+</details>
 
 <details>
-<summary><b>Full tour of the chart and practice flow</b></summary>
+<summary><b>Full guide to the chart and practice screen</b></summary>
 
 <br/>
 
@@ -165,7 +187,11 @@ When you stop, your take is aligned by DTW and you get **Your recitation analysi
 
 </details>
 
-## Run it
+<details>
+<summary><b>Install and run in detail (YouTube links, library folder, no-server mode)</b></summary>
+
+<br/>
+
 
 You need [Node.js](https://nodejs.org) 18 or newer. From a clone of this repository:
 
@@ -177,7 +203,7 @@ npm start            # serves it on http://localhost:8080
 
 **YouTube and other page links** also need [yt-dlp](https://github.com/yt-dlp/yt-dlp) on this computer (macOS: `brew install yt-dlp`); recording files work without it. Open http://localhost:8080, paste a YouTube link (or Instagram, TikTok, Facebook, X, SoundCloud or Vimeo) and press **Fetch**. `server/serve.mjs` serves the app and runs yt-dlp on this computer to download the audio track; nothing goes through a third-party service. It listens on localhost only and accepts requests only from the app's own pages. Direct links to media files are fetched by the browser itself, and fall back to the helper if the site blocks browser downloads. Load the page once and it keeps working offline (you can also "Install app" from the browser menu); link imports need the internet.
 
-### Your library folder
+**Your library folder**
 
 With `npm start`, everything the app stores is also written to **`~/Documents/Qiraat Voice Lab`** (set `QVL_LIBRARY=/some/folder` to use another folder):
 
@@ -193,7 +219,13 @@ If the browser's storage is cleared, or the app is opened in another browser on 
 
 **Without the server:** after `npm run build`, open `dist/index.html` in Chrome, Edge or Safari, or copy the `dist/` folder anywhere (any static host works, e.g. `cd dist && python3 -m http.server 8080`). The whole app is in that one file and works with no internet, but page links such as YouTube can't be fetched (choose a recording file instead) and there is no library folder: everything stays in the browser.
 
-## Develop
+</details>
+
+<details>
+<summary><b>Develop (build, tests, project layout)</b></summary>
+
+<br/>
+
 
 ```
 npm run build          # scripts/build.mjs: bundles src/ into dist/index.html + sw.js
@@ -205,7 +237,7 @@ npm run e2e:library    # the library folder: save, restore after storage loss, r
 
 The end-to-end tests use Google Chrome (`CHROME=/path/to/chrome` to pick another browser) and generate their WAV fixtures with `npm run fixtures`; the MP3 / M4A / WebM / MP4 fixtures in `tests/fixtures/` are the same synthetic melody encoded with ffmpeg. No real recitation audio is included in the repository.
 
-### Project layout
+**Project layout**
 
 ```
 src/
@@ -225,7 +257,13 @@ tests/
 docs/           ARCHITECTURE.md: design, data model, pipeline and limitations
 ```
 
-## Verified
+</details>
+
+<details>
+<summary><b>Tests and verification</b></summary>
+
+<br/>
+
 
 - v2: 28 unit tests (DSP + insights engine: higher/lower, unstable sustained vowel, abrupt transition, faithful imitation produces only positive markers; no octave jumps when a harmonic or sub-harmonic briefly dominates, a case that fools plain YIN; a quick, light high flick drawn high rather than an octave low, while a real low note stays low; resting pitches found off the semitone grid, e.g. a three-quarter-tone step; fast glides kept while noise, octave jumps and long gaps stay gaps; short islands read at ½ or ⅓ of the surrounding pitch put back, a genuinely low passage left alone; notes found while slides between them are left out, and per-note offsets of a take) and 22 end-to-end checks covering the new flow, both practice modes, the Show menu, link import (and a clear explanation when YouTube links are used without the helper), video import, offline reopening and `file://`, plus 13 checks of the library folder (the recitation and take saved as audio files with their JSON, everything restored in a fresh browser profile, a take reopened and played from the folder, deletion removing its files).
 
@@ -236,4 +274,4 @@ v1 checks:
 
 Not yet tested: real recitation recordings with different microphones and rooms, and Safari/iOS on a physical device.
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design, data model, pipeline and limitations.
+</details>
