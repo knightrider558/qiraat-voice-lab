@@ -1,0 +1,22 @@
+# dependencies and build output (npm install, npm run build)
+node_modules/
+dist/
+
+# test output (npm test, npm run fixtures, npm run e2e)
+tests/out/
+tests/shots/
+tests/fixtures/*.wav
+
+# your own recordings and library: never commit these
+Qiraat Voice Lab/
+*.qvl.json
+qiraat-voice-lab-backup-*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env
+.env.*

@@ -1,0 +1,1 @@
+{ "name": "Qiraat Voice Lab", "short_name": "Qiraat Lab", "description": "Offline voice analysis and recitation training studio", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#f7f3ec", "theme_color": "#f7f3ec", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }

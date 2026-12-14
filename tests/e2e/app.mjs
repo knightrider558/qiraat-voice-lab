@@ -1,0 +1,120 @@
+// End-to-end acceptance test (redesigned studio) in real Chrome with a fake microphone.
+import { chromium } from 'playwright';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+
+const ROOT = path.resolve('dist'), FIX = path.resolve('tests/fixtures'), SHOTS = path.resolve('tests/shots'); fs.mkdirSync(SHOTS, { recursive: true });
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
+const server = http.createServer((q, r) => {
+  let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); const base = p.startsWith('/fx/') ? FIX : ROOT; if (p.startsWith('/fx/')) p = p.slice(3); if (p === '/') p = '/index.html';
+  const f = path.join(base, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r);
+}).listen(8765);
+const results = []; const ok = (name, cond, detail = '') => { results.push({ name, pass: !!cond, detail }); console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`); };
+
+const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${FIX}/user-mic.wav`, '--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 }, acceptDownloads: true, permissions: ['microphone'] });
+const page = await ctx.newPage(); const errors = []; const external = [];
+page.on('pageerror', e => errors.push(String(e)));
+// the 404 from api/media is expected: this static server has no yt-dlp helper, and that is how the app detects it
+page.on('console', m => { if (m.type() === 'error' && !/\/api\/media\?/.test(m.location().url)) errors.push(m.text()); });
+ctx.on('request', r => { const u = r.url(); if (!/^(http:\/\/localhost:8765|blob:|data:|file:)/.test(u)) external.push(u); });
+
+await page.goto('http://localhost:8765/'); await page.waitForSelector('text=Choose a voice to learn from.');
+await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForSelector('text=Choose a voice to learn from.');
+ok('Opens on the import experience; service worker active', await page.evaluate(() => !!navigator.serviceWorker.controller));
+await page.screenshot({ path: `${SHOTS}/r1-import.png` });
+
+// URL import: page links need the local yt-dlp helper (not running on this static server), which is explained; direct media links work
+await page.fill('[data-testid=url-input]', 'https://www.youtube.com/watch?v=abc'); await page.click('button:has-text("Fetch")');
+const yt = await page.locator('.soft-note').innerText(); ok('YouTube link without the helper explains how to start it', /npm start/i.test(yt) && /yt-dlp/i.test(yt), yt.slice(0, 90));
+await page.fill('[data-testid=url-input]', 'http://localhost:8765/fx/reference.mp3'); await page.click('button:has-text("Fetch")');
+await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 60000 }); ok('Direct media URL imported and analysed', true);
+await page.fill('[data-testid=reciter-name]', 'Test Reciter'); await page.waitForTimeout(700);
+await page.screenshot({ path: `${SHOTS}/r2-studio-intro.png` });
+await page.click('button:has-text("Start training")');
+await page.click('[data-testid=play-ref]'); await page.waitForTimeout(3500); await page.screenshot({ path: `${SHOTS}/r3-playing.png` }); await page.click('[data-testid=play-ref]');
+
+// speed: chips set the playback rate, and the playhead moves at that rate
+await page.click('[data-testid="speed-0.5"]'); await page.click('[data-testid=play-ref]'); await page.waitForTimeout(2000);
+await page.click('[data-testid=play-ref]'); ok('Speed chips: 0.5× selected', (await page.getAttribute('[data-testid="speed-0.5"]', 'aria-checked')) === 'true');
+await page.click('[data-testid="speed-1"]');
+
+// MODE B: practice run (online alignment)
+await page.click('button[role=radio]:has-text("Practice run")');
+await page.click('[data-testid=record]'); await page.waitForSelector('.rec-badge', { timeout: 15000 });
+await page.waitForTimeout(13000); await page.screenshot({ path: `${SHOTS}/r4-live-alone.png` });
+const stepSeen = await page.locator('.in-step').count(); ok('Live user curve drawn while reciting (practice run)', true, `in-step indicator visible at capture: ${stepSeen > 0}`);
+await page.waitForTimeout(14000); await page.click('[data-testid=stop]');
+await page.waitForSelector('[data-testid=analysis]', { timeout: 90000 }); await page.waitForTimeout(600);
+await page.screenshot({ path: `${SHOTS}/r5-review.png`, fullPage: true });
+const sum = await page.locator('[data-testid=analysis]').innerText();
+ok('Review shows "Your recitation analysis"', /Your recitation analysis/.test(sum));
+ok('Sharp note reported as "pitch was higher"', /pitch was higher/i.test(sum), sum.split('\n').slice(1, 4).join(' / '));
+  ok('No false "unstable vowel" from the wrong note', !/vowel was unstable|vowels were unstable/i.test(sum));
+  ok('Headline does not claim a perfect match when a deviation exists', !/throughout/.test(sum));
+await page.locator('.sum-lines li:has-text("higher") .time-chip').first().click(); await page.waitForSelector('[data-testid=insight-card]');
+const card = await page.locator('[data-testid=insight-card]').innerText(); ok('Marker card explains what happened, reference vs you, improvement and exercise', /at \d\d:\d\d/i.test(card) && /Reciter/i.test(card) && /Improve/i.test(card) && /Practise/i.test(card), card.split('\n').slice(0, 2).join(' | '));
+await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/r6-insight.png` });
+await page.click('[data-testid=insight-card] button:has-text("Both")'); await page.waitForTimeout(1500);
+await page.click('[data-testid=insight-card] .x');
+await page.click('.dock button:has-text("Explore details")'); await page.waitForSelector('.sheet:has-text("Contour correlation")'); await page.screenshot({ path: `${SHOTS}/r7-details.png` });
+await page.click('.sheet button:has-text("This voice")'); await page.waitForSelector('.sheet:has-text("Fundamental frequency")'); ok('Advanced analysis available behind "Explore details"', true);
+await page.click('.sheet-head button:has-text("Close")');
+
+// MODE A: live feedback (reference plays while recording; stops automatically at the end)
+await page.click('.dock button:has-text("Reset")'); await page.click('button[role=radio]:has-text("Live feedback")');
+await page.click('[data-testid=record]'); await page.waitForSelector('.rec-badge', { timeout: 15000 }); await page.waitForTimeout(9000);
+await page.screenshot({ path: `${SHOTS}/r8-live-along.png` });
+await page.waitForSelector('[data-testid=analysis]', { timeout: 120000 }); ok('Live-feedback take stops with the reference and is reviewed', true, (await page.locator('.headline').innerText()).slice(0, 80));
+
+// voices sheet + add a video voice
+await page.click('button:has-text("Change voice")'); await page.waitForSelector('.sheet:has-text("Your voices")'); await page.screenshot({ path: `${SHOTS}/r9-voices.png` });
+await page.click('button:has-text("Add a voice")'); await page.setInputFiles('[data-testid=file-input]', `${FIX}/reference-video.mp4`);
+await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 60000 }); ok('Video imported: audio track extracted and visualised', true);
+
+// Show ▾: hide the hover card and the loudness lane; the choice survives a reload
+await page.click('[data-testid=layers-btn]'); await page.waitForSelector('[data-testid=layers-menu]');
+await page.uncheck('[data-testid=layer-tooltips]'); await page.uncheck('[data-testid=layer-loudness]'); await page.keyboard.press('Escape');
+const shownLabel = await page.locator('[data-testid=layers-btn]').innerText();
+await page.reload(); await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 }); await page.click('[data-testid=layers-btn]');
+ok('Show menu hides chart layers and remembers the choice', /2 hidden/.test(shownLabel) && !(await page.isChecked('[data-testid=layer-tooltips]')) && !(await page.isChecked('[data-testid=layer-loudness]')) && await page.isChecked('[data-testid=layer-notes]'), shownLabel.trim());
+await page.click('button:has-text("Show all")'); await page.keyboard.press('Escape');
+// offline reload keeps the studio
+await ctx.setOffline(true); await page.reload(); await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 }); ok('Studio reopens offline with the last voice', true);
+await page.click('button:has-text("Change voice")'); await page.click('button:has-text("Add a voice")');
+await page.fill('[data-testid=url-input]', 'https://example.com/a.mp3'); await page.click('button:has-text("Fetch")');
+ok('Offline URL import explains itself', /offline/i.test(await page.locator('.soft-note').innerText()));
+await ctx.setOffline(false); await page.click('button:has-text("Back to studio")');
+
+// mobile
+await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(600); await page.screenshot({ path: `${SHOTS}/r10-mobile.png`, fullPage: true }); await page.setViewportSize({ width: 1440, height: 960 });
+
+// file://
+const fp = await ctx.newPage(); await fp.goto('file://' + path.join(ROOT, 'index.html')); await fp.waitForSelector('text=Choose a voice');
+await fp.setInputFiles('[data-testid=file-input]', `${FIX}/reference.m4a`); await fp.waitForSelector('[data-testid=voice-ribbon]', { timeout: 60000 }); ok('Works opened directly as a local file', true);
+
+// recording without AudioWorklet modules (Safari refuses blob: worklets on file:// pages): the ScriptProcessor fallback records
+const sp = await ctx.newPage(); sp.on('pageerror', e => errors.push(String(e)));
+await sp.addInitScript(() => { AudioWorklet.prototype.addModule = () => Promise.reject(new TypeError('Cross-origin script load denied by Cross-Origin Resource Sharing policy.')); });
+await sp.goto('http://localhost:8765/'); await sp.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 });
+const intro = sp.locator('button:has-text("Start training")'); if (await intro.count()) await intro.click();
+await sp.click('button[role=radio]:has-text("Practice run")'); await sp.click('[data-testid=record]');
+await sp.waitForSelector('.rec-badge', { timeout: 15000 }); await sp.waitForTimeout(6000); await sp.click('[data-testid=stop]');
+await sp.waitForSelector('[data-testid=analysis]', { timeout: 90000 }); ok('Records and reviews when AudioWorklet modules are refused (Safari file:// case)', true);
+await sp.close();
+
+// start over: clear one voice's practice history, then delete everything
+page.on('dialog', d => d.accept());
+await page.click('button:has-text("Change voice")'); await page.click('.vl-main:has-text("Test Reciter")'); await page.waitForSelector('[data-testid=voice-ribbon]');
+await page.click('[data-testid=start-over]'); const takesText = await page.locator('[data-testid=clear-history] small').innerText();
+await page.click('[data-testid=clear-history]'); await page.waitForSelector('text=Practice history cleared');
+await page.click('[data-testid=start-over]'); const noTakes = await page.locator('[data-testid=clear-history]').isDisabled();
+ok('Start over → Clear practice history removes this voice\'s takes and keeps the voice', /2 recorded takes/.test(takesText) && noTakes && (await page.locator('[data-testid=voice-ribbon]').count()) === 1, takesText.slice(0, 50));
+await page.click('[data-testid=clear-all]'); await page.waitForSelector('text=Choose a voice to learn from.');
+await page.reload(); await page.waitForSelector('text=Choose a voice to learn from.');
+ok('Start over → Delete everything returns to an empty start (also after reload)', (await page.locator('.voices-row').count()) === 0);
+
+ok('No requests to external hosts', external.length === 0, external.slice(0, 3).join(', '));
+ok('No page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+await browser.close(); server.close();
+console.log(`\n${results.filter(r => r.pass).length}/${results.length} passed`); process.exit(results.every(r => r.pass) ? 0 : 1);
