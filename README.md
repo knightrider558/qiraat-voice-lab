@@ -7,6 +7,7 @@
 ![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5e6b3a?style=for-the-badge&labelColor=f7f3ec&color=5e6b3a)
 ![Works offline](https://img.shields.io/badge/works-offline-8fa286?style=for-the-badge&labelColor=f7f3ec&color=8fa286)
 ![Private](https://img.shields.io/badge/your%20voice-stays%20with%20you-b9694a?style=for-the-badge&labelColor=f7f3ec&color=b9694a)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-4a4d41?style=for-the-badge&labelColor=f7f3ec&color=4a4d41)](LICENSE)
 
 **[Get started](#get-started)** &nbsp;·&nbsp; **[What you can do](#what-you-can-do)** &nbsp;·&nbsp; **[Technical details](#technical-details)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 
@@ -301,6 +302,6 @@ Not yet tested: real recitation recordings with different microphones and rooms 
 
 <img src="docs/images/divider.svg" width="100%" alt="" />
 
-<sub>Made with care for students of the Quran · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a></sub>
+<sub>Made with care for students of the Quran · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="LICENSE">MIT licence</a></sub>
 
 </div>

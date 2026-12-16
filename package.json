@@ -2,6 +2,7 @@
   "name": "qiraat-voice-lab",
   "version": "2.0.0",
   "description": "Offline-first recitation (qira'at) voice training studio: pitch, notes and phrasing compared with a reciter, entirely on your device.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": { "node": ">=18" },
