@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="Qiraat Voice Lab: see the voice, understand the voice, train your own voice" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg"><img src="docs/images/banner.svg" width="100%" alt="Qiraat Voice Lab: see the voice, understand the voice, train your own voice"></picture>
 
 <br/>
 
@@ -19,19 +19,21 @@
 
 <br/>
 
-<img src="docs/images/hero-compare.png" alt="The reciter's melody (green) and your recitation (orange) on one chart" width="100%" />
+<h3 align="center">▶ See it in action</h3>
 
-<p align="center"><sub>The reciter's melody <b>(green)</b> and your recitation <b>(orange)</b> on one chart, phrase by phrase.</sub></p>
+<p align="center"><img src="docs/images/demo.gif" alt="Demo: choose a recitation, watch the melody, recite, then see your analysis, a tip and phrase practice" width="100%" /></p>
 
-<img src="docs/images/divider.svg" width="100%" alt="" />
+<p align="center"><sub>Recorded from the real app: choose a recitation → watch its melody → recite → get your analysis, a tip and phrase-by-phrase practice.<br/>(The recitation phase is sped up 3×.)</sub></p>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/divider-dark.svg"><img src="docs/images/divider.svg" width="100%" alt=""></picture>
 
 ## What is it?
 
 When you learn a recitation, you usually listen again and again and hope you heard the melody right. **Qiraat Voice Lab lets you see it.** It shows where the reciter's voice rises and falls, which notes they hold and for how long, and after you recite, where your voice went higher or lower than theirs, with simple tips to practise.
 
-<img src="docs/images/steps.svg" width="100%" alt="Listen, see, recite, improve" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/steps-dark.svg"><img src="docs/images/steps.svg" width="100%" alt="Listen, see, recite, improve"></picture>
 
-<img src="docs/images/highlights.svg" width="100%" alt="100% on your device, no accounts or uploads, works offline, works on phone, tablet and desktop" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/highlights-dark.svg"><img src="docs/images/highlights.svg" width="100%" alt="100% on your device, no accounts or uploads, works offline, works on phone, tablet and desktop"></picture>
 
 ## What you can do
 
@@ -122,7 +124,7 @@ Every recitation is saved, so you can go back, listen again and see how you are 
 > [!NOTE]
 > Qiraat Voice Lab compares **melody and timing only**, with one reciter. It cannot check Tajweed, makharij, pronunciation or whether a recitation is correct. Please learn those from a qualified teacher.
 
-<img src="docs/images/divider.svg" width="100%" alt="" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/divider-dark.svg"><img src="docs/images/divider.svg" width="100%" alt=""></picture>
 
 ## Get started
 
@@ -140,7 +142,7 @@ npm start
 
 Want to use YouTube links? Also install [yt-dlp](https://github.com/yt-dlp/yt-dlp) (on a Mac: `brew install yt-dlp`).
 
-<img src="docs/images/divider.svg" width="100%" alt="" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/divider-dark.svg"><img src="docs/images/divider.svg" width="100%" alt=""></picture>
 
 ## Technical details
 
@@ -300,7 +302,7 @@ Not yet tested: real recitation recordings with different microphones and rooms 
 
 <div align="center">
 
-<img src="docs/images/divider.svg" width="100%" alt="" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/divider-dark.svg"><img src="docs/images/divider.svg" width="100%" alt=""></picture>
 
 <sub>Made with care for students of the Quran · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="LICENSE">MIT licence</a></sub>
 

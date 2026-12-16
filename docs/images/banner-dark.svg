@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Qiraat Voice Lab: see the voice, understand the voice, train your own voice">
+    <defs>
+     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23261f"/><stop offset="1" stop-color="#191b16"/></linearGradient>
+     <radialGradient id="glow" cx="0.78" cy="0.5" r="0.5"><stop offset="0" stop-color="#2c3326" stop-opacity=".9"/><stop offset="1" stop-color="#2c3326" stop-opacity="0"/></radialGradient>
+     <filter id="soft" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <style>
+    .ref,.usr{stroke-dasharray:1;stroke-dashoffset:0}
+    .ref{animation:draw 9s cubic-bezier(.45,.05,.35,1) infinite}
+    .refglow{animation:glow 9s ease infinite}
+    .usr{animation:drawu 9s cubic-bezier(.45,.05,.35,1) infinite}
+    .notes{animation:fade 9s ease infinite}
+    .tag{animation:pop 9s ease infinite;transform-origin:894px 120px}
+    .sweep{animation:sweep 9s linear infinite}
+    @keyframes draw{0%{stroke-dashoffset:1;opacity:1}30%{stroke-dashoffset:0}90%{opacity:1}97%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes glow{0%,20%{opacity:0}34%,90%{opacity:.35}97%,100%{opacity:0}}
+    @keyframes drawu{0%,14%{stroke-dashoffset:1;opacity:.9}46%{stroke-dashoffset:0}90%{opacity:.9}97%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes fade{0%,6%{opacity:0}26%,90%{opacity:1}97%,100%{opacity:0}}
+    @keyframes pop{0%,30%{opacity:0;transform:scale(.7)}35%{opacity:1;transform:scale(1.06)}38%,90%{opacity:1;transform:scale(1)}97%,100%{opacity:0}}
+    @keyframes sweep{0%,46%{transform:translateX(0);opacity:0}50%{opacity:.9}86%{transform:translateX(540px);opacity:.9}90%,100%{transform:translateX(540px);opacity:0}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+    </style>
+    </defs>
+    <rect width="1280" height="420" rx="28" fill="url(#bg)"/>
+    <rect width="1280" height="420" rx="28" fill="url(#glow)"/>
+    <rect x="1" y="1" width="1278" height="418" rx="27" fill="none" stroke="#3a3d33" stroke-width="2"/>
+    <text x="1000" y="300" text-anchor="middle" font-family="'Amiri','Scheherazade New','Noto Naskh Arabic','Geeza Pro','Times New Roman',serif" font-size="210" fill="#a9b97a" opacity=".045">قراءات</text>
+    <!-- logo -->
+    <g transform="translate(72,58) scale(.15)">
+     <rect width="512" height="512" rx="112" fill="#1b1d18" stroke="#3a3d33" stroke-width="10"/>
+     <path d="M146 404V236a110 110 0 0 1 220 0v168" fill="none" stroke="#a9b97a" stroke-width="22" stroke-linecap="round"/>
+     <path d="M176 300 Q206 250 236 300 T296 300 T336 300" fill="none" stroke="#d98b6a" stroke-width="20" stroke-linecap="round"/>
+    </g>
+    <text x="70" y="206" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="60" fill="#ece6da" letter-spacing="-1">Qiraat Voice Lab</text>
+    <text x="74" y="250" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#a8a395">See the voice. Understand the voice.</text>
+    <text x="74" y="279" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="21" fill="#a8a395">Train your own voice.</text>
+    <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="600">
+     <rect x="72" y="320" width="92" height="32" rx="16" fill="#a9b97a"/><text x="118" y="341" text-anchor="middle" fill="#1b1d18">Listen</text>
+     <rect x="174" y="320" width="92" height="32" rx="16" fill="#2c3326" stroke="#7f9476"/><text x="220" y="341" text-anchor="middle" fill="#a9b97a">Learn</text>
+     <rect x="276" y="320" width="108" height="32" rx="16" fill="#3a2a22" stroke="#d98b6a" stroke-opacity=".5"/><text x="330" y="341" text-anchor="middle" fill="#d98b6a">Improve</text>
+    </g>
+    <!-- chart -->
+    <line x1="600" x2="1236" y1="120" y2="120" stroke="#3a3d33" stroke-dasharray="3 6"/>
+<line x1="600" x2="1236" y1="154" y2="154" stroke="#3a3d33" stroke-dasharray="3 6"/>
+<line x1="600" x2="1236" y1="188" y2="188" stroke="#3a3d33" stroke-dasharray="3 6"/>
+<line x1="600" x2="1236" y1="222" y2="222" stroke="#3a3d33" stroke-dasharray="3 6"/>
+<line x1="600" x2="1236" y1="256" y2="256" stroke="#3a3d33" stroke-dasharray="3 6"/>
+<line x1="600" x2="1236" y1="290" y2="290" stroke="#3a3d33" stroke-dasharray="3 6"/>
+    <g class="sweep" opacity="0"><rect x="606" y="104" width="68" height="200" rx="12" fill="#7f9476" opacity=".22"/><line x1="640" x2="640" y1="104" y2="304" stroke="#ece6da" stroke-width="1.5" opacity=".45"/></g>
+    <g class="notes"><rect x="636.0" y="241.0" width="54.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="663.0" y="276.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">F♯3</text>
+<rect x="708.0" y="181.0" width="66.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="741.0" y="216.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">A3 ✓</text>
+<rect x="792.0" y="213.0" width="60.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="822.0" y="248.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">G3 ✓</text>
+<rect x="870.0" y="141.0" width="48.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="894.0" y="176.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">C4 ✓</text>
+<rect x="936.0" y="197.0" width="72.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="972.0" y="232.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">A♭3 ✓</text>
+<rect x="1026.0" y="161.0" width="78.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="1065.0" y="196.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">B♭3 ✓</text>
+<rect x="1122.0" y="253.0" width="54.0" height="18" rx="6" fill="#2c3326" stroke="#7f9476" stroke-width="1.2"/>
+<text x="1149.0" y="288.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" fill="#a9b97a">E3</text></g>
+    <path class="refglow" d="M640.0,250.0 L686.0,250.0 L712.0,190.0 L770.0,190.0 L796.0,222.0 Q801.2,217.0 806.4,222.0 Q811.6,227.0 816.8,222.0 Q822.0,217.0 827.2,222.0 Q832.4,227.0 837.6,222.0 Q842.8,217.0 848.0,222.0 L874.0,150.0 L914.0,150.0 L940.0,206.0 L1004.0,206.0 L1030.0,170.0 Q1035.0,165.0 1040.0,170.0 Q1045.0,175.0 1050.0,170.0 Q1055.0,165.0 1060.0,170.0 Q1065.0,175.0 1070.0,170.0 Q1075.0,165.0 1080.0,170.0 Q1085.0,175.0 1090.0,170.0 Q1095.0,165.0 1100.0,170.0 L1126.0,262.0 L1172.0,262.0" fill="none" stroke="#7f9476" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".35" filter="url(#soft)"/>
+    <path class="ref" pathLength="1" d="M640.0,250.0 L686.0,250.0 L712.0,190.0 L770.0,190.0 L796.0,222.0 Q801.2,217.0 806.4,222.0 Q811.6,227.0 816.8,222.0 Q822.0,217.0 827.2,222.0 Q832.4,227.0 837.6,222.0 Q842.8,217.0 848.0,222.0 L874.0,150.0 L914.0,150.0 L940.0,206.0 L1004.0,206.0 L1030.0,170.0 Q1035.0,165.0 1040.0,170.0 Q1045.0,175.0 1050.0,170.0 Q1055.0,165.0 1060.0,170.0 Q1065.0,175.0 1070.0,170.0 Q1075.0,165.0 1080.0,170.0 Q1085.0,175.0 1090.0,170.0 Q1095.0,165.0 1100.0,170.0 L1126.0,262.0 L1172.0,262.0" fill="none" stroke="#a9b97a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path class="usr" pathLength="1" d="M640.0,257.0 L686.0,257.0 L712.0,197.0 L770.0,197.0 L796.0,229.0 Q801.2,224.0 806.4,229.0 Q811.6,234.0 816.8,229.0 Q822.0,224.0 827.2,229.0 Q832.4,234.0 837.6,229.0 Q842.8,224.0 848.0,229.0 L874.0,157.0 L914.0,157.0 L940.0,213.0 L1004.0,213.0 L1030.0,177.0 Q1035.0,172.0 1040.0,177.0 Q1045.0,182.0 1050.0,177.0 Q1055.0,172.0 1060.0,177.0 Q1065.0,182.0 1070.0,177.0 Q1075.0,172.0 1080.0,177.0 Q1085.0,182.0 1090.0,177.0 Q1095.0,172.0 1100.0,177.0 L1126.0,269.0 L1172.0,269.0" fill="none" stroke="#d98b6a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+    <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif">
+     <g class="tag"><rect x="832" y="96" width="124" height="30" rx="15" fill="#ece6da"/>
+     <text x="894" y="116" text-anchor="middle" font-size="13" fill="#1b1d18"><tspan font-weight="700">C4</tspan> · 262 Hz</text>
+     <path d="M888 126 l6 7 l6 -7z" fill="#ece6da"/></g>
+     <circle cx="660" cy="366" r="5" fill="#a9b97a"/><text x="672" y="371" font-size="14" fill="#a8a395">Reciter</text>
+     <circle cx="752" cy="366" r="5" fill="#d98b6a"/><text x="764" y="371" font-size="14" fill="#a8a395">You</text>
+     <text x="1236" y="371" text-anchor="end" font-size="14" fill="#a8a395">6 of 7 notes on pitch</text>
+    </g>
+    </svg>

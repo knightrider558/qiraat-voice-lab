@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="250" viewBox="0 0 1280 250" role="img" aria-label="Listen, see, recite, improve">
+<rect width="1280" height="250" rx="28" fill="#1b1d18"/>
+<rect x="20.0" y="24" width="272" height="202" rx="22" fill="#23261f" stroke="#3a3d33" stroke-width="1.5"/>
+<circle cx="156.0" cy="94" r="38" fill="#2c3326"/>
+<path fill="none" stroke="#a9b97a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M140.0,102 v-6 a16,16 0 0 1 32,0 v6"/><rect x="136.0" y="96" width="9" height="15" rx="4" fill="#a9b97a"/><rect x="167.0" y="96" width="9" height="15" rx="4" fill="#a9b97a"/>
+<text x="42.0" y="52" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#a8a395" letter-spacing="1">01</text>
+<text x="156.0" y="166" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="28" fill="#ece6da">Listen</text>
+<text x="156.0" y="196" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#a8a395">Pick a reciter you love</text>
+<rect x="342.6666666666667" y="24" width="272" height="202" rx="22" fill="#23261f" stroke="#3a3d33" stroke-width="1.5"/>
+<circle cx="478.6666666666667" cy="94" r="38" fill="#2c3326"/>
+<path fill="none" stroke="#a9b97a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M458.6666666666667,102 L466.6666666666667,102 L472.6666666666667,88 L482.6666666666667,88 L488.6666666666667,98 L498.6666666666667,98"/><circle cx="482.6666666666667" cy="88" r="3.5" fill="#a9b97a"/>
+<text x="364.6666666666667" y="52" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#a8a395" letter-spacing="1">02</text>
+<text x="478.6666666666667" y="166" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="28" fill="#ece6da">See</text>
+<text x="478.6666666666667" y="196" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#a8a395">Their melody, note by note</text>
+<rect x="665.3333333333334" y="24" width="272" height="202" rx="22" fill="#23261f" stroke="#3a3d33" stroke-width="1.5"/>
+<circle cx="801.3333333333334" cy="94" r="38" fill="#3a2a22"/>
+<rect x="794.3333333333334" y="76" width="14" height="24" rx="7" fill="#d98b6a"/><path fill="none" stroke="#d98b6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M788.3333333333334,92 a13,13 0 0 0 26,0 M801.3333333333334,105 v7"/>
+<text x="687.3333333333334" y="52" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#a8a395" letter-spacing="1">03</text>
+<text x="801.3333333333334" y="166" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="28" fill="#ece6da">Recite</text>
+<text x="801.3333333333334" y="196" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#a8a395">Your voice on the same chart</text>
+<rect x="988.0" y="24" width="272" height="202" rx="22" fill="#23261f" stroke="#3a3d33" stroke-width="1.5"/>
+<circle cx="1124.0" cy="94" r="38" fill="#2c3326"/>
+<path fill="none" stroke="#a9b97a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M1106.0,106 L1118.0,94 L1126.0,101 L1142.0,84 M1132.0,84 h10 v10"/>
+<text x="1010.0" y="52" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#a8a395" letter-spacing="1">04</text>
+<text x="1124.0" y="166" text-anchor="middle" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="28" fill="#ece6da">Improve</text>
+<text x="1124.0" y="196" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="15" fill="#a8a395">Clear tips, phrase by phrase</text>
+</svg>
