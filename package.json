@@ -9,10 +9,11 @@
     "start": "node server/serve.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p .",
-    "test": "for t in dsp insights; do esbuild tests/unit/$t.test.ts --bundle --platform=node --format=esm --log-level=warning --outfile=tests/out/$t.test.mjs || exit 1; done && node --test tests/out/*.test.mjs",
+    "test": "for t in dsp insights review; do esbuild tests/unit/$t.test.ts --bundle --platform=node --format=esm --log-level=warning --outfile=tests/out/$t.test.mjs || exit 1; done && node --test tests/out/*.test.mjs tests/unit/*.test.mjs",
     "fixtures": "esbuild tests/fixtures/make.ts --bundle --platform=node --format=esm --log-level=warning --outfile=tests/out/make-fixtures.mjs && node tests/out/make-fixtures.mjs",
     "e2e": "npm run fixtures && node tests/e2e/app.mjs",
-    "e2e:library": "npm run fixtures && node tests/e2e/library.mjs"
+    "e2e:library": "npm run fixtures && node tests/e2e/library.mjs",
+    "e2e:cross": "npm run fixtures && node tests/e2e/cross.mjs"
   },
   "dependencies": { "react": "^19.2.0", "react-dom": "^19.2.0" },
   "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.6.0", "playwright": "^1.50.0" }

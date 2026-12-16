@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Yin } from '../../src/dsp/yin';
-import { analyzeSignal, trackPitchRaw, cleanPitch, detectActivity, rmsContour, rescueGlides, fixSubharmonicIslands } from '../../src/dsp/analyze';
+import { analyzeSignal, trackPitchRaw, cleanPitch, detectActivity, rmsContour, rescueGlides, fixSubharmonicIslands, splitAtBreaks } from '../../src/dsp/analyze';
 import { DEFAULT_CONFIG, Analysis } from '../../src/dsp/types';
 import { describeHz, detectVibrato } from '../../src/dsp/notes';
 import { compareAnalyses, interpMap } from '../../src/dsp/compare';
@@ -309,4 +309,28 @@ test('sub-harmonic islands: a short stretch at half or a third of the surroundin
   // a long low stretch (> 1 s) is not an island
   f = mk([[262, 120], [NaN, 30], [131, 150], [NaN, 30], [262, 120]]);
   assert.equal(fixSubharmonicIslands(f, hop), 0);
+});
+
+test('phrase breaks: a breath with no silence ends a phrase; a long phrase is split only at real breaks', () => {
+  const hop = 0.01, n = 1400; const f0 = new Float32Array(n).fill(200), db = new Float32Array(n).fill(-20);
+  const gap = (a: number, b: number, level: number) => { for (let i = a; i < b; i++) { f0[i] = NaN; db[i] = level; } };
+  gap(300, 335, -30);  // 0.35 s breath, 10 dB quieter: always a boundary
+  gap(700, 720, -21);  // 0.2 s pitch break at voice level: only used to split a phrase longer than 8 s
+  gap(1000, 1008, -35); // 0.08 s: too short to be a break
+  const short = splitAtBreaks([[0, 600]], f0, db, hop).map(([a, b]) => [a, b]);
+  assert.deepEqual(short, [[0, 300], [335, 600]]);
+  const long = splitAtBreaks([[0, n]], f0, db, hop);
+  assert.deepEqual(long, [[0, 300], [335, 700], [720, n]]);
+  // nothing is cut in a continuous voice
+  assert.deepEqual(splitAtBreaks([[0, 1200]], new Float32Array(1200).fill(180), new Float32Array(1200).fill(-20), hop), [[0, 1200]]);
+});
+
+test('recording quality: a recitation with no pauses is rated by how clearly its pitch reads, and noise still rates low', () => {
+  const q = (x: Float32Array) => analyzeSignal(x, SOURCE(x.length / SR), DEFAULT_CONFIG).quality;
+  const cont = melody([[2, 180, 220], [2, 220, 170], [2, 170, 200]]); // continuous voice: no quiet moments at all
+  const a = q(addNoise(cont, 40)); assert.equal(a.backgroundMeasured, false); assert.equal(a.rating, 'good', `${a.rating} clarity ${a.pitchClarity}`);
+  const b = q(addNoise(cont, 0)); assert.notEqual(b.rating, 'good', `${b.rating} clarity ${b.pitchClarity}`); // buried in noise
+  const paused = melody([[1.5, 180, 180], [0.8, 0, 0], [1.5, 200, 200], [0.8, 0, 0], [1.5, 170, 170]]);
+  const c = q(addNoise(paused, 40)); assert.equal(c.backgroundMeasured, true); assert.equal(c.rating, 'good');
+  const d = q(addNoise(paused, 8)); assert.equal(d.backgroundMeasured, true); assert.equal(d.rating, 'poor', `snr ${d.snrDb}`);
 });

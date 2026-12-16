@@ -35,12 +35,18 @@ The redesign touched only the UI. `src/dsp/track.ts` builds display tracks (semi
   - `analyze.ts`: VAD, pitch tracking and cleaning, spectrogram, timbre, phrases and pauses, quality, confidence
   - `notes.ts`: note naming, sustained segments, vibrato, transitions, quarter-tone pitch classes
   - `dtw.ts`, `compare.ts`: alignment, relative and absolute metrics, deviation regions, per-phrase scores
+  - `assess.ts`: per-phrase alignment confidence (voicing agreement, tempo against the learner's own pace, longest stall; a take cut off inside a phrase), deviations in the actual-pitch view, and the unrelated-passage check
+  - `insights.ts`: markers (what, where, why it may matter, what to do next), phrase verdicts (close / practise / unsure / left out / not enough voice) and the headline, for one comparison view at a time
+  - `progress.ts`: evidence-based progress notes across attempts (≥ 3 measured attempts, > 25¢ change, same passage only)
   - `coach.ts`: 10-category recommendations (detected, where, why, how, exercise, target)
   - `live.ts`: streaming resampler, live YIN, online aligner, rate-limited feedback
   - `serialize.ts`: typed-array-safe JSON
 - `src/workers/`: analysis/comparison worker and live worker
-- `src/audio/audio.ts`: decoding, WAV encoding, worker jobs with cancellation, microphone session (AudioWorklet)
-- `src/store/db.ts`: IndexedDB access, profiles, sessions, settings; mirrors every change to the library folder and runs the start-up sync
+- `src/audio/audio.ts`: decoding, WAV encoding, worker jobs with cancellation, microphone session (AudioWorklet), microphone loss and audio interruption events
+- `src/audio/quality.ts`: recording assistant (silence, low level, clipping, noise, disconnection, interruption), used live and by the microphone check
+- `src/audio/checks.ts`: import checks (type, size, length, silence)
+- `server/guard.mjs`: the helper fetches from the public web only (loopback, private, link-local and mapped addresses refused; at most two downloads at once)
+- `src/store/db.ts`: IndexedDB access, profiles, sessions, settings; mirrors every change to the library folder and runs the start-up sync. Where IndexedDB refuses Blobs (Safari Private Browsing) the audio's bytes are stored instead
 - `src/store/disk.ts`: client for the library folder API, and its status (on / off / error) for the UI
 - `src/ui/`: App shell, 7 pages, canvas charts, shared components
 - `src/report/report.ts`: self-contained HTML reports with embedded charts
@@ -96,3 +102,8 @@ Every Analysis stores the exact config and source info it was produced with (tra
 - The service worker needs http(s) or localhost. Opened as a `file://`, the single HTML file is already fully offline.
 - Microphone access needs https, localhost or `file://` in Chromium. iOS Safari needs a user tap and may change the sample rate.
 - Live alignment is an online approximation; the post-take DTW comparison is the authoritative one.
+- Alignment confidence uses fixed thresholds (voicing agreement 0.5 / 0.7, tempo within ×0.5–2 / ×0.67–1.5 of the learner's own pace, stalls of 0.35 / 0.6 s) chosen on synthetic takes and one real recitation; they need checking on more real recordings.
+- The only manual alignment correction is leaving a phrase out; phrase boundaries cannot be moved by hand.
+- Phrases are split at real breaks only: silences, breaths with no pitch (≥ 0.3 s, ≥ 6 dB quieter), and, for phrases over 8 s, the longest breaks in pitch. A recitation with no breaks at all stays one phrase.
+- The recording quality rating uses the background level only when the recording has pauses; otherwise it goes by how clearly the pitch could be read.
+- The JSON backup does not include audio; the library folder (npm start) does.

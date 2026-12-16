@@ -7,8 +7,8 @@ const common = { bundle: true, minify: true, target: ['es2020', 'safari15', 'chr
 const w = async f => (await build({ ...common, entryPoints: [f], format: 'iife' })).outputFiles[0].text;
 const [ana, live] = await Promise.all([w('src/workers/analysis.worker.ts'), w('src/workers/live.worker.ts')]);
 const virtual = { name: 'virtual', setup(b) {
-  b.onResolve({ filter: /^virtual:workers$/ }, () => ({ path: 'workers', namespace: 'v' }));
-  b.onLoad({ filter: /.*/, namespace: 'v' }, () => ({ contents: `export const ANALYSIS_WORKER_SRC = ${JSON.stringify(ana)}; export const LIVE_WORKER_SRC = ${JSON.stringify(live)};`, loader: 'js' }));
+  b.onResolve({ filter: /^virtual:workers$/ }, a => ({ path: a.path.slice(8), namespace: 'v' }));
+  b.onLoad({ filter: /.*/, namespace: 'v' }, a => ({ loader: 'js', contents: `export const ANALYSIS_WORKER_SRC = ${JSON.stringify(ana)}; export const LIVE_WORKER_SRC = ${JSON.stringify(live)};` }));
 } };
 const app = await build({ ...common, entryPoints: ['src/main.tsx'], format: 'iife', jsx: 'automatic', plugins: [virtual], define: { 'process.env.NODE_ENV': '"production"' } });
 const js = app.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
@@ -17,7 +17,7 @@ const icon = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync('public/
 const version = Date.now().toString(36);
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qiraat Voice Lab</title><meta name="description" content="Offline-first voice analysis and recitation training studio. All processing happens on your device.">
-<meta name="theme-color" content="#f7f3ec"><link rel="icon" href="${icon}"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f7f5ef"><link rel="icon" href="${icon}"><link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; connect-src 'self' blob: data: https: http:">
 <style>${css}</style></head><body><div id="root"></div><noscript>Qiraat Voice Lab needs JavaScript.</noscript><script>${js}</script></body></html>`;
 fs.writeFileSync(path.join(out, 'index.html'), html);

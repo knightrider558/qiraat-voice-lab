@@ -3,8 +3,8 @@ import { describeHz } from '../../dsp/notes';
 
 export const C = {
   bg: '#fbf9f4', grid: '#ece6db', axis: '#d9d0c1', text: '#3a3d33', muted: '#8a877a',
-  ref: '#5e6b3a', user: '#b9694a', accent: '#8c7a55', good: '#5f8455', warn: '#b5573f', head: '#2f3229',
-  devHi: 'rgba(185,105,74,0.18)', devLo: 'rgba(110,125,150,0.20)', sel: 'rgba(94,107,58,0.10)', sustained: 'rgba(94,107,58,0.07)',
+  ref: '#68764f', user: '#b87960', accent: '#8c7a55', good: '#5f8455', warn: '#b5573f', head: '#34372f',
+  devHi: 'rgba(184,121,96,0.18)', devLo: 'rgba(110,125,150,0.20)', sel: 'rgba(104,118,79,0.10)', sustained: 'rgba(104,118,79,0.07)',
 };
 
 export interface Series {

@@ -101,12 +101,12 @@ function SessionInner({ session, ref_: ref, user, mode0, go }: { session: Sessio
     </div>
 
     <section className="grid stats">
-      <Stat label="Contour correlation" value={fmt(rel.correlation, 2)} unit=" r" hint="Pearson correlation between the two register-normalised pitch contours along the alignment. 1 = identical shape, 0 = unrelated. It is a description of similarity to this reference, not a quality score." />
-      <Stat label="Avg. contour difference" value={fmt(rel.maeCents)} unit="¢" hint="Mean absolute difference between the two contours after each voice is expressed in semitones from its own median (100 ¢ = 1 semitone). Lower = closer melodic shape." tone={rel.maeCents > 150 ? 'warn' : undefined} />
-      <Stat label="Same direction" value={fmt(rel.directionAgreementPct)} unit="%" hint="Share of aligned moments where both voices move the same way (rising, falling or level within ±0.25 st over 100 ms)." />
-      <Stat label="Register offset" value={`${cmp.registerOffsetSemis > 0 ? '+' : ''}${fmt(cmp.registerOffsetSemis, 1)}`} unit=" st" hint="Your median pitch minus the reference median. A natural difference in voice type, not an error." />
-      <Stat label="Absolute difference" value={fmt(cmp.absolute.maeCents)} unit="¢" hint="Mean absolute frequency difference without normalisation: how far you are from the reference's actual pitch. Mostly reflects register." />
-      <Stat label="Aligned voiced pairs" value={`${rel.pairs}`} hint="Number of 20 ms moments where both voices had a reliable pitch. Below about 100, treat all scores as rough." tone={rel.pairs < 100 ? 'warn' : undefined} />
+      <Stat label="Melody shape match" value={fmt(rel.correlation, 2)} hint="How alike the rise and fall of the two melodies are, from 0 (unrelated) to 1 (the same shape). Each voice is measured from its own natural pitch, so a higher or lower voice does not count against you. It describes similarity to this reciter only, not correctness. (Technical name: contour correlation.)" />
+      <Stat label="Average melody difference" value={fmt(rel.maeCents)} unit="¢" hint="On average, how far the shape of your melody was from the reciter's (100¢ is one note step). Lower is closer. Each voice is measured from its own natural pitch." tone={rel.maeCents > 150 ? 'warn' : undefined} />
+      <Stat label="Same direction" value={fmt(rel.directionAgreementPct)} unit="%" hint="How often your voice moved the same way as the reciter's at the same moment: up, down or level." />
+      <Stat label="Voice height difference" value={`${cmp.registerOffsetSemis > 0 ? '+' : ''}${fmt(cmp.registerOffsetSemis, 1)}`} unit=" steps" hint="How much higher (+) or lower (−) your voice naturally sits than the reciter's, in note steps. This is your voice type, not a mistake." />
+      <Stat label="Actual pitch difference" value={fmt(cmp.absolute.maeCents)} unit="¢" hint="How far your actual pitch was from the reciter's, without allowing for voice type. It mostly reflects how high or low your voice naturally is." />
+      <Stat label="Moments compared" value={`${rel.pairs}`} hint="How many moments (each a fiftieth of a second) had a clear pitch in both voices. Under about 100, treat every number here as rough." tone={rel.pairs < 100 ? 'warn' : undefined} />
     </section>
 
     <section className="card viz">

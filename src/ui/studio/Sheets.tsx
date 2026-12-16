@@ -3,7 +3,8 @@ import type { Profile, Session } from '../../store/db';
 import { db } from '../../store/db';
 import { diskStatus, onDiskStatus } from '../../store/disk';
 import { Sparkline } from './Sparkline';
-import { clock, buildInsights, summarize } from '../../dsp/insights';
+import { clock } from '../../dsp/insights';
+import { Attempt, progressNotes } from '../../dsp/progress';
 import type { Analysis } from '../../dsp/types';
 
 export function useDiskStatus() { const [s, set] = useState(diskStatus()); useEffect(() => onDiskStatus(set), []); return s; }
@@ -20,22 +21,17 @@ export function LibraryNote() {
   </p>;
 }
 
-/** Past takes for this voice: reopen one to see its analysis and hear it again. */
-export function TakesSheet({ A, sessions, current, onOpen, onDelete, onClose }: { A: Analysis; sessions: Session[]; current: string | null; onOpen: (s: Session) => void; onDelete: (s: Session) => void; onClose: () => void }) {
-  const [scores, setScores] = useState<Record<string, number | null>>({});
-  useEffect(() => {
-    let off = false;
-    void (async () => {
-      for (const s of sessions) {
-        const u = await db.get<Profile>('profiles', s.userId).catch(() => undefined); if (off) return;
-        let pct: number | null = null; try { if (u) pct = summarize(buildInsights(A, u.analysis, s.comparison), s.comparison, u.analysis).score?.pct ?? null; } catch { /* old take */ }
-        setScores(x => ({ ...x, [s.id]: pct }));
-      }
-    })();
-    return () => { off = true; };
-  }, [sessions, A]);
+/** Past takes for this voice: reopen one to see its analysis and hear it again; what the takes show over time. */
+export function TakesSheet({ attempts, sessions, current, onOpen, onDelete, onClose }: { attempts: Attempt[]; sessions: Session[]; current: string | null; onOpen: (s: Session) => void; onDelete: (s: Session) => void; onClose: () => void }) {
+  const scores: Record<string, number | null> = {}; for (const a of attempts) scores[a.sessionId] = a.pct;
+  const notes = progressNotes(attempts);
   const when = (t: number) => new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   return <Sheet title="Your takes" onClose={onClose}>
+    {sessions.length > 0 && <div className="progress-notes" data-testid="progress-notes">
+      <h3>Progress</h3>
+      {notes.length ? <ul>{notes.map(n => <li key={n.text} className={n.kind}>{n.text}</li>)}</ul>
+        : <p className="fine">Progress notes appear once you have three measured attempts at the same phrase (or three takes of the same passage). They only describe what your takes show.</p>}
+    </div>}
     {sessions.length ? <ul className="take-list" data-testid="take-list">{sessions.map(s => { const us = s.comparison.userSection; const pct = scores[s.id];
       return <li key={s.id} className={s.id === current ? 'current' : ''}>
         <button className="tl-main" onClick={() => onOpen(s)} aria-label={`Open the take from ${when(s.createdAt)}`}>

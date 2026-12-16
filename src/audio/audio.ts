@@ -5,6 +5,7 @@ import type { CoachResult } from '../dsp/coach';
 import type { CompareOptions } from '../dsp/compare';
 import type { RefTrack, LiveFrame, AlignedPoint, Feedback } from '../dsp/live';
 import { ANALYSIS_WORKER_SRC, LIVE_WORKER_SRC } from 'virtual:workers';
+import { checkMediaFile, checkDecoded } from './checks';
 
 const workerUrl = (src: string) => URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
 let analysisUrl: string | null = null, liveUrl: string | null = null;
@@ -68,13 +69,17 @@ export function compareInWorker(ref: Analysis, user: Analysis, options: CompareO
 
 const isVideo = (f: File) => f.type.startsWith('video/') || /\.(mp4|webm|mov|mkv|m4v)$/i.test(f.name);
 
+export { IMPORT_LIMITS, checkMediaFile, checkDecoded } from './checks';
+
 /** Full import pipeline for a local file: decode → analyse in a worker. */
 export function importFile(file: File, config: AnalysisConfig, onProgress?: ProgressCb): Job<Analysis> {
   let inner: Job<Analysis> | null = null; let cancelled = false;
   const promise = (async () => {
+    const bad = checkMediaFile(file); if (bad) throw new UnsupportedMediaError(bad);
     onProgress?.(isVideo(file) ? 'Extracting audio track from video' : 'Decoding audio', 0);
     const buf = await file.arrayBuffer(); if (cancelled) throw new DOMException('Cancelled', 'AbortError');
     const d = await decodeToMono(buf, config.sampleRate); if (cancelled) throw new DOMException('Cancelled', 'AbortError');
+    const off = checkDecoded(d.samples, d.duration); if (off) throw new UnsupportedMediaError(off);
     const source: SourceInfo = { fileName: file.name, mimeType: file.type || 'unknown', sizeBytes: file.size, durationSec: d.duration, channels: d.channels, analysisSampleRate: config.sampleRate, isVideo: isVideo(file) };
     inner = analyzeInWorker(d.samples, source, config, onProgress);
     return inner.promise;
@@ -104,8 +109,9 @@ export class MicPermissionError extends Error {}
 
 export class LiveSession {
   private ctx: AudioContext | null = null; private stream: MediaStream | null = null; private node: AudioNode | null = null;
-  private worker: Worker | null = null; sampleRate = 48000; startedAt = 0;
-  constructor(private onUpdate: (u: LiveUpdate) => void) {}
+  private worker: Worker | null = null; sampleRate = 48000; startedAt = 0; private onVisible: (() => void) | null = null;
+  /** `onEvent`: the microphone went away (unplugged, taken by another app), the audio was interrupted, or it came back. */
+  constructor(private onUpdate: (u: LiveUpdate) => void, private onEvent?: (e: 'disconnected' | 'interrupted' | 'resumed') => void) {}
 
   async start(ref: RefTrack | null, opts: { thresholdCents: number; fmin: number; fmax: number; echoCancellation?: boolean }) {
     if (!navigator.mediaDevices?.getUserMedia) throw new MicPermissionError('Microphone access is not available. The page must be opened from https:// or localhost, or as a local file in a supported browser.');
@@ -115,8 +121,14 @@ export class LiveSession {
     } catch (e: any) {
       throw new MicPermissionError(e?.name === 'NotAllowedError' ? 'Microphone permission was denied. Allow microphone access for this page in your browser settings and try again.' : e?.name === 'NotFoundError' ? 'No microphone was found.' : `Could not open the microphone (${e?.message || e}).`);
     }
+    for (const t of this.stream.getAudioTracks()) { t.onended = () => this.onEvent?.('disconnected'); t.onmute = () => this.onEvent?.('interrupted'); t.onunmute = () => this.onEvent?.('resumed'); }
     const AC: typeof AudioContext = (window as any).AudioContext || (window as any).webkitAudioContext;
     this.ctx = new AC(); await this.ctx.resume(); this.sampleRate = this.ctx.sampleRate;
+    // Safari and mobile browsers suspend (or "interrupt") audio for calls, other apps or a locked screen: say so, and resume when possible
+    const ctx = this.ctx;
+    ctx.onstatechange = () => { const st = ctx.state as string; if (st === 'suspended' || st === 'interrupted') { this.onEvent?.('interrupted'); void ctx.resume().catch(() => {}); } else if (st === 'running') this.onEvent?.('resumed'); };
+    this.onVisible = () => { if (document.visibilityState === 'visible' && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {}); };
+    document.addEventListener('visibilitychange', this.onVisible);
     const src = this.ctx.createMediaStreamSource(this.stream);
     // Capture tap: an AudioWorklet where the browser allows one. Safari refuses worklet modules from blob: URLs on
     // pages opened as a local file ("Cross-origin script load denied"), so fall back to a ScriptProcessorNode there.
@@ -145,7 +157,8 @@ export class LiveSession {
 
   /** Stops capture and returns the recorded audio at the device sample rate. */
   async stop(): Promise<{ samples: Float32Array; sampleRate: number }> {
-    this.stream?.getTracks().forEach(t => t.stop()); this.node?.disconnect(); if (this.node instanceof ScriptProcessorNode) this.node.onaudioprocess = null;
+    this.stream?.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); });
+    if (this.ctx) this.ctx.onstatechange = null; if (this.onVisible) document.removeEventListener('visibilitychange', this.onVisible); this.onVisible = null; this.node?.disconnect(); if (this.node instanceof ScriptProcessorNode) this.node.onaudioprocess = null;
     const w = this.worker; const sr = this.sampleRate;
     const samples = await new Promise<Float32Array>(res => {
       if (!w) return res(new Float32Array(0));

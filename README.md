@@ -19,7 +19,7 @@ Pick a reciter you love, see their melody note by note, then recite and see exac
 
 <img src="docs/images/hero-compare.png" alt="The reciter's melody (green) and your recitation (orange) on one chart, with every note checked" width="100%" />
 
-<sub>The reciter's melody (green) and your recitation (orange) on one chart. Every note you got right gets a ✓.</sub>
+<sub>The reciter's melody (green) and your recitation (orange) on one chart, phrase by phrase.</sub>
 
 </div>
 
@@ -56,7 +56,7 @@ Drop in any audio or video recording, or paste a YouTube link.
 <td width="50%" valign="top">
 
 ### 🎼 2. See the melody
-The reciter's voice becomes a line you can follow. Every note they hold is marked and named, long notes show how long they last, and the note playing right now lights up as you listen. You can slow the reciter down without changing their pitch.
+The reciter's voice becomes a line you can follow, and the note playing right now lights up as you listen. The simple **Guided** view shows just the voices; switch to **Detailed** to see every note named, how long each is held, and high and low voice. You can slow the reciter down without changing their pitch.
 
 </td>
 </tr>
@@ -64,7 +64,7 @@ The reciter's voice becomes a line you can follow. Every note they hold is marke
 <td width="50%" valign="top">
 
 ### 🎙️ 3. Recite
-Recite on your own, or along with the reciter and watch your voice appear on the same chart as you go.
+Recite on your own, or along with the reciter and watch your voice appear on the same chart as you go. A quick **microphone check** before you start, and gentle warnings if the sound is too quiet, too loud or noisy, help you get a clean recording.
 
 </td>
 <td width="50%" valign="top">
@@ -82,7 +82,9 @@ Recite on your own, or along with the reciter and watch your voice appear on the
 <td width="50%" valign="top">
 
 ### 💡 4. See how you did
-Each phrase is marked **close** or **practise**. Tap any spot to hear the reciter and yourself side by side, read what to change, and practise just that part slowly.
+Each phrase is marked **close** or **practise**. Tap any spot to read what happened, why it may matter and what to do next. Tap a phrase number to practise just that phrase: hear the reciter, slow it down, record it again, or mark it as difficult.
+
+It doesn't count a naturally higher or lower voice against you: by default it compares the *shape* of the melody, each voice in its own range. If a phrase can't be lined up reliably, it says *unsure* instead of guessing.
 
 </td>
 </tr>
@@ -109,14 +111,14 @@ Open it once and it keeps working without internet. You can add it to your home 
 Your recordings and results stay on your own device. Nothing is uploaded anywhere.
 
 ### 📈 Track your progress
-Every recitation is saved, so you can go back, listen again and see how you are improving.
+Every recitation is saved, so you can go back, listen again and see how you are improving. It only shows a trend once you've practised the same phrase at least three times, so it never reads too much into one try.
 
 </td>
 </tr>
 </table>
 
 > [!NOTE]
-> Qiraat Voice Lab looks at **melody and timing only**. It cannot check Tajweed or pronunciation. Please learn those from a qualified teacher.
+> Qiraat Voice Lab compares **melody and timing only**, with one reciter. It cannot check Tajweed, makharij, pronunciation or whether a recitation is correct. Please learn those from a qualified teacher.
 
 ## Get started
 
@@ -185,6 +187,18 @@ Press record:
 
 When you stop, your take is aligned by DTW and you get **Your recitation analysis** plus markers on the path: an **overall match** (the share of your voiced audio in phrases that followed the reciter closely, the same rule as the headline) with a checklist for pitch alignment, transitions, held notes and phrasing; **key insights** with time links; and an **improvement tip** for the biggest issue with a *Practise this section* button. Tap a marker for what happened, reciter vs you, how to improve, and a practice exercise, with replay, both-in-turn and slow-loop buttons. Hz, notes, spectrograms and measurements sit behind **Explore details**.
 
+**Practice and feedback (v3)**
+
+- **Two views of the chart**: *Guided* (the default: the two voices, the current note, the comparison shading and markers, with a one-line guide) and *Detailed* (adds note boxes and names, held notes, high / low voice, loudness and time at pitch). *Explore ↗* opens the measurements, including a pitch-confidence chart that shows where the pitch could not be read.
+- **Two comparisons, never mixed**: *Melody shape* measures each voice from its own natural pitch, so a higher or lower voice is not a fault; *Actual pitch* compares the real pitch and says when the difference is just your voice type. The review always states which one it uses.
+- **Alignment confidence**: every phrase is checked before it is judged (do both voices sound at the same aligned moments, is its timing in line with your pace elsewhere, did the timing have to be stretched a lot). Phrases that cannot be lined up are marked *unsure* and not judged; a take of a different passage gets no feedback at all. A take that stops early is compared only up to where you got, and the review says so; a phrase you were cut off in is named as such.
+- **Feedback that explains itself**: each marker says what happened, where, the reciter vs you, why it may matter, what to do next and an exercise.
+- **Phrase practice**: tap a phrase number (or select on the chart) for a panel with its result and alignment confidence, *Reciter*, *Slow*, *Repeat*, *Mine*, *Reciter, then me*, *Record this phrase*, *Mark as difficult*, previous / next phrase, your attempts at it, and *Leave out of the comparison* (a manual correction when a phrase was aligned wrongly).
+- **Progress**: *Your takes* says only what the takes support: a trend appears after three measured attempts at the same phrase, when the change is larger than 25¢; recurring higher / lower patterns and overall changes are only compared across takes of the same passage.
+- **Recording assistant**: a five-second *Check microphone* before recording, and plain warnings while recording when no sound arrives, the level is low, the voice clips, the room is noisy, or the microphone or audio is interrupted. A recording-quality line under the review is kept apart from the recitation result.
+- **Plain explanations**: every ⓘ says what a number means and which way is better, with the technical name last; explanations stay inside the window and close with Escape.
+- **Import checks**: files that are not audio or video, empty, over 1 GB, shorter than half a second, longer than 60 minutes or silent are refused with a clear message.
+
 </details>
 
 <details>
@@ -230,9 +244,10 @@ If the browser's storage is cleared, or the app is opened in another browser on 
 ```
 npm run build          # scripts/build.mjs: bundles src/ into dist/index.html + sw.js
 npm run typecheck      # TypeScript over all of src/
-npm test               # unit tests (DSP + insights) on synthetic audio with known ground truth
+npm test               # unit tests (DSP, insights, review engine, progress, recording assistant, import checks, helper guard)
 npm run e2e            # end-to-end acceptance test in real Chrome with a fake microphone (build first)
 npm run e2e:library    # the library folder: save, restore after storage loss, reopen and delete a take
+npm run e2e:cross      # core path in Chrome, Firefox and WebKit (Playwright engines; missing ones are skipped)
 ```
 
 The end-to-end tests use Google Chrome (`CHROME=/path/to/chrome` to pick another browser) and generate their WAV fixtures with `npm run fixtures`; the MP3 / M4A / WebM / MP4 fixtures in `tests/fixtures/` are the same synthetic melody encoded with ffmpeg. No real recitation audio is included in the repository.
@@ -249,10 +264,10 @@ src/
   report/       self-contained HTML reports
 public/         icon, web manifest and service-worker template copied into dist/
 scripts/        build.mjs (esbuild → one self-contained dist/index.html)
-server/         serve.mjs: local server (static files, YouTube fetch via yt-dlp, library folder API)
+server/         serve.mjs: local server (static files, YouTube fetch via yt-dlp, library folder API); guard.mjs: refuses local-network links
 tests/
   unit/         node:test unit tests and the synthetic-audio generator
-  e2e/          Playwright end-to-end tests (app.mjs, library.mjs)
+  e2e/          Playwright end-to-end tests (app.mjs, library.mjs, cross.mjs)
   fixtures/     synthetic audio fixtures (make.ts generates the WAVs)
 docs/           ARCHITECTURE.md: design, data model, pipeline and limitations
 ```
@@ -264,6 +279,7 @@ docs/           ARCHITECTURE.md: design, data model, pipeline and limitations
 
 <br/>
 
+- v3 (2026-12-16): 41 unit tests, including alignment confidence at other speeds and registers, melody-shape vs actual-pitch views, an unrelated passage given no feedback, a left-out phrase, a cut-off last phrase, progress statements (none from fewer than three attempts, none from noise), the recording assistant, import checks, phrase breaks without silence, the quality rating of recordings without pauses, and the helper's local-network guard. 31 end-to-end checks in Chrome, the 13 library-folder checks, and a cross-engine run: Chrome 10/10 and WebKit 9/9 with recording skipped (Playwright's WebKit has no microphone under automation). Firefox was not run: Playwright's Firefox 162 build would not start on this macOS version ("Could not find profile folder"). The cross-engine run found and fixed a Safari bug: in Private Browsing, audio could not be saved, so no recording could be imported.
 
 - v2: 28 unit tests (DSP + insights engine: higher/lower, unstable sustained vowel, abrupt transition, faithful imitation produces only positive markers; no octave jumps when a harmonic or sub-harmonic briefly dominates, a case that fools plain YIN; a quick, light high flick drawn high rather than an octave low, while a real low note stays low; resting pitches found off the semitone grid, e.g. a three-quarter-tone step; fast glides kept while noise, octave jumps and long gaps stay gaps; short islands read at ½ or ⅓ of the surrounding pitch put back, a genuinely low passage left alone; notes found while slides between them are left out, and per-note offsets of a take) and 22 end-to-end checks covering the new flow, both practice modes, the Show menu, link import (and a clear explanation when YouTube links are used without the helper), video import, offline reopening and `file://`, plus 13 checks of the library folder (the recitation and take saved as audio files with their JSON, everything restored in a fresh browser profile, a take reopened and played from the folder, deletion removing its files).
 
@@ -272,6 +288,6 @@ v1 checks:
 - 17 DSP unit tests on synthetic fixtures with known ground truth: YIN within 2–3 ¢ from 65 to 880 Hz; no octave error with a weak fundamental; glide tracking (median < 8 ¢); no pitch invented on noise or silence; 20 dB SNR robustness; phrase and pause segmentation; vibrato rate and extent; clipping; DTW warp recovery; transposed + time-stretched imitation (register offset +4 st found, relative MAE < 30 ¢); a wrong held note localised and labelled "higher"; online live alignment; JSON round-trip; a 158 s recording analysed in ~5 s.
 - 23 end-to-end checks in real Chrome: service worker install; MP4-video, MP3, M4A/AAC and WebM/Opus import; analysis values; report export; live training via a fake microphone (live Hz, feedback); post-take comparison (+3 st register offset found, r = 0.98, deviation flagged); coaching; in-browser self-test; JSON export/import; offline reload with import and analysis while offline; `file://` mode; no external network requests; no page errors.
 
-Not yet tested: real recitation recordings with different microphones and rooms, and Safari/iOS on a physical device.
+Not yet tested: real recitation recordings with different microphones and rooms beyond the one clip used during development, Firefox, and Safari/iOS/Android on a physical device (WebKit was tested only in Playwright, without a microphone).
 
 </details>

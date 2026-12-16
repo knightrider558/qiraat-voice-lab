@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Profile, Session, Settings } from '../../store/db';
 import type { View, Tool } from '../viz/charts';
 import { fmtTime } from '../viz/draw';
@@ -54,9 +54,25 @@ export function usePlayer(blob: Blob | null): Player {
 }
 
 // ----------------------------------------------------------------- small components
+/** An "i" button with a short explanation. The explanation is kept inside the window and closes on Escape or a click elsewhere. */
 export function Info({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
-  return <span className="info"><button className="info-btn" aria-label="What does this measure?" aria-expanded={open} onClick={() => setOpen(o => !o)}>i</button>{open && <span className="info-pop" role="note">{text}</span>}</span>;
+  const [open, setOpen] = useState(false); const [shift, setShift] = useState(0);
+  const wrap = useRef<HTMLSpanElement>(null), pop = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (!open || !pop.current) { setShift(0); return; }
+    const r = pop.current.getBoundingClientRect(), m = 10, w = document.documentElement.clientWidth;
+    const dx = r.right > w - m ? w - m - r.right : r.left < m ? m - r.left : 0; if (dx) setShift(s => s + dx);
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    // Escape closes only this explanation, not the sheet or dialog it sits in: handled first (capture) and stopped there
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    document.addEventListener('pointerdown', away); window.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc, true); };
+  }, [open]);
+  return <span className="info" ref={wrap}><button className="info-btn" aria-label="What does this mean?" aria-expanded={open} onClick={() => setOpen(o => !o)}>i</button>
+    {open && <span className="info-pop" role="note" ref={pop} style={shift ? { transform: `translateX(${shift}px)` } : undefined}>{text}</span>}</span>;
 }
 
 export function Stat({ label, value, unit, hint, tone }: { label: string; value: string; unit?: string; hint?: string; tone?: 'good' | 'warn' }) {

@@ -107,6 +107,29 @@ export function interpMap(xs: Float32Array, ys: Float32Array, x: number): number
 
 const valAt = (f0: Float32Array, hop: number, t: number) => { const k = Math.round(t / hop); return k >= 0 && k < f0.length ? f0[k] : NaN; };
 
+/**
+ * Stretches (≥ 200 ms, no gap over 120 ms) where the difference between the voices, smoothed over ±3 aligned pairs,
+ * stays beyond `thr` cents on the same side. `diff` is in cents (user − reference) per aligned pair at times `pairT`
+ * (reference) and `pairU` (user). Used for both the relative (register removed) and the absolute comparison.
+ */
+export function deviationRegions(pairT: number[], pairU: number[], diff: number[], thr: number, kind: DeviationRegion['kind']): DeviationRegion[] {
+  const out: DeviationRegion[] = [];
+  const sm = diff.map((_, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 3); q <= Math.min(diff.length - 1, k + 3); q++) { s += diff[q]; c++; } return s / c; });
+  let st = -1;
+  const flush = (end: number) => {
+    if (st < 0) return; const t0 = pairT[st], t1 = pairT[end];
+    if (t1 - t0 >= 0.2) { const m = mean(sm.slice(st, end + 1)); out.push({ refStart: t0, refEnd: t1, userStart: pairU[st], userEnd: pairU[end], meanCents: m, direction: m > 0 ? 'higher' : 'lower', kind }); }
+    st = -1;
+  };
+  for (let k = 0; k < sm.length; k++) {
+    const beyond = Math.abs(sm[k]) > thr; const gapBreak = k > 0 && pairT[k] - pairT[k - 1] > 0.12;
+    if (st >= 0 && (gapBreak || !beyond || Math.sign(sm[k]) !== Math.sign(sm[st]))) flush(k - 1);
+    if (beyond && st < 0) st = k;
+  }
+  flush(sm.length - 1);
+  return out;
+}
+
 export interface CompareOptions { refSection?: { start: number; end: number } | null; userSection?: { start: number; end: number } | null; deviationCents?: number; }
 
 export function compareAnalyses(ref: Analysis, user: Analysis, opts: CompareOptions = {}): Comparison {
@@ -149,20 +172,7 @@ export function compareAnalyses(ref: Analysis, user: Analysis, opts: CompareOpti
   const absolute = { maeCents: absC.length ? mean(absC.map(Math.abs)) : NaN, medianOffsetCents: absC.length ? median(absC) : NaN };
 
   // deviation regions (relative, smoothed)
-  const deviations: DeviationRegion[] = [];
-  const sm = relDiff.map((_, k) => { let s = 0, c = 0; for (let q = Math.max(0, k - 3); q <= Math.min(relDiff.length - 1, k + 3); q++) { s += relDiff[q]; c++; } return s / c; });
-  let st = -1;
-  const flush = (end: number) => {
-    if (st < 0) return; const t0 = pairT[st], t1 = pairT[end];
-    if (t1 - t0 >= 0.2) { const seg = sm.slice(st, end + 1); const m = mean(seg); deviations.push({ refStart: t0, refEnd: t1, userStart: pairU[st], userEnd: pairU[end], meanCents: m, direction: m > 0 ? 'higher' : 'lower', kind: 'relative' }); }
-    st = -1;
-  };
-  for (let k = 0; k < sm.length; k++) {
-    const out = Math.abs(sm[k]) > devThr; const gapBreak = k > 0 && pairT[k] - pairT[k - 1] > 0.12;
-    if (st >= 0 && (gapBreak || !out || Math.sign(sm[k]) !== Math.sign(sm[st]))) flush(k - 1);
-    if (out && st < 0) st = k;
-  }
-  flush(sm.length - 1);
+  const deviations = deviationRegions(pairT, pairU, relDiff, devThr, 'relative');
 
   // per-phrase comparison (reference phrases inside the section)
   const phrases: PhraseComparison[] = [];

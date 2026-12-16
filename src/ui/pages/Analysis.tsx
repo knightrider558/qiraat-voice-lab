@@ -8,25 +8,43 @@ import { decodeToMono, analyzeInWorker } from '../../audio/audio';
 import { configFromSettings, EditProfile } from './Library';
 import { referenceReportHTML } from '../../report/report';
 
+// Plain-language explanations for the "i" buttons: what the number means and which way is better, technical name last.
 export const EXPLAIN = {
-  f0: 'Fundamental frequency (F0): the rate at which the vocal folds vibrate, heard as pitch. Measured with the YIN algorithm every 10 ms. Frames that are silent, noisy or ambiguous are left empty rather than guessed.',
-  range: 'Distance between the 2nd and 98th percentile of pitch, in semitones (12 semitones = one octave). Percentiles ignore rare outliers.',
-  stability: 'Median standard deviation of pitch within 200 ms windows of continuous voice, in cents (100 cents = 1 semitone). Lower means steadier.',
-  jitter: 'Median frame-to-frame pitch change inside held notes, in cents: a measure of small, fast, usually unintended fluctuation.',
-  centroid: 'Spectral centroid: the "centre of mass" of the spectrum. Higher values usually sound brighter. It depends heavily on the microphone.',
-  bandwidth: 'Spread of spectral energy around the centroid.',
-  rolloff: 'Frequency below which 85% of the spectral energy lies.',
-  flatness: 'Spectral flatness from 0 (tonal) to 1 (noise-like).',
-  hnr: 'Harmonics-to-noise estimate from YIN periodicity: 10·log10((1−d)/d). Higher = clearer, more periodic tone; lower = breathier or noisier. Approximate.',
-  brightness: 'Share of spectral energy above 1.5 kHz during voiced frames.',
-  dyn: 'Dynamic range: difference between loud (95th percentile) and quiet (10th percentile) voiced frames.',
-  loud: 'Standard deviation of loudness across voiced frames: how much the level moves.',
-  vibrato: 'Share of held notes (≥0.6 s) with a regular 3.5–8 Hz pitch oscillation of at least ±12 cents.',
-  smooth: 'Share of note-to-note movements that glide (slower than 40 semitones per second, or under 2 semitones).',
-  phrase: 'Phrases are stretches of voice separated by pauses of at least 220 ms.',
-  endDrop: 'Typical pitch change in the last 150 ms of held notes, relative to the rest of the note. Negative values mean the pitch falls at the end.',
-  snr: 'Estimated signal-to-noise ratio: loud voice level (90th percentile) minus background level (10th percentile).',
+  f0: 'How high or low this voice usually sits. Hz counts vibrations per second: a bigger number is a higher voice (men often 85–180 Hz, women and children 165–300 Hz). Moments with no clear pitch, such as silence, breaths or noise, are left out rather than guessed. (Technical name: median fundamental frequency, F0.)',
+  note: 'The musical note closest to this voice\'s usual pitch, and how far from it (100¢ is one note step). Only a reference point for comparing voices: recitation has no "right" note.',
+  range: 'From the lowest to the highest pitch this voice reaches, ignoring rare slips.',
+  span: 'How far the melody travels between its lowest and highest pitch, in note steps (12 steps = one octave, like do to the next do). A bigger number means a wider melody.',
+  stability: 'How steadily the voice holds its pitch from moment to moment. Smaller is steadier: under about 20¢ sounds very steady (100¢ is one note step).',
+  heldVar: 'How much the pitch moves while a long vowel is held, as in a madd. Smaller is steadier.',
+  jitter: 'Very small, fast shakes in the pitch while a note is held, usually not intended. Smaller is cleaner. (Technical name: jitter.)',
+  endDrop: 'What usually happens to the pitch at the very end of a held note. A minus number means it drops at the end; near 0 means it stays level.',
+  smooth: 'How often the voice glides from one note to the next instead of jumping. Higher means smoother.',
+  vibrato: 'How many of the long held notes have a regular, gentle wave in the pitch (a vibrato).',
+  phrase: 'Stretches of reciting between pauses. The second number is how long one stretch usually lasts.',
+  pauses: 'Gaps between phrases. Short: under half a second. Breath-length: half a second to about 1.5 seconds. Longer gaps are breaks between sections.',
+  centroid: 'Where the weight of the sound sits, from dark to bright. Higher sounds brighter. It depends a lot on the microphone, so only compare recordings made the same way. (Technical name: spectral centroid.)',
+  bandwidth: 'How spread out the sound is around that point. Wider can sound fuller or rougher. (Technical name: spectral bandwidth.)',
+  rolloff: 'The frequency below which almost all (85%) of the sound lies. Higher means more sparkle, or more hiss. (Technical name: spectral roll-off.)',
+  flatness: 'From 0 to 1: near 0 the sound is a clear tone, like a sung note; near 1 it is like hiss or wind. (Technical name: spectral flatness.)',
+  hnr: 'How clear the voice is compared with the breath and noise mixed into it. Higher means a clearer, ringing tone; lower means breathier or noisier. A rough estimate. (Technical name: harmonics-to-noise ratio.)',
+  brightness: 'How much of the voice is in the high, bright part of the sound (above 1,500 Hz). Higher sounds brighter.',
+  dyn: 'The difference between this voice\'s loud and soft moments. Bigger means more contrast in loudness.',
+  loud: 'How much the loudness moves around while reciting. Small means very even.',
 };
+
+/** The audio-quality rating explained in plain words, with the reason for it. About the recording, never the recitation. */
+export function qualityText(q: { rating: string; snrDb: number; clippingPct: number; voicedPct: number; backgroundMeasured?: boolean }) {
+  const what = q.rating === 'good' ? 'Good: the voice is clear enough for every measurement here to be trusted.'
+    : q.rating === 'fair' ? 'Fair: most measurements are fine, but small details may be less reliable.'
+    : 'Poor: background sound, distortion or too little clear voice make the measurements less reliable.';
+  const why = q.backgroundMeasured === false
+    ? `This recording has almost no pauses, so background sound could not be measured; the rating goes by how clearly the pitch could be read (in ${Math.round(q.voicedPct)}% of the recording).`
+    : !Number.isFinite(q.snrDb) ? '' : q.snrDb >= 25 ? 'The voice stands out clearly from the background.'
+    : q.snrDb >= 15 ? 'The voice stands out from the background, but not by much.' : 'The background is almost as loud as the voice.';
+  const clip = q.clippingPct > 0.05 ? ' Some moments were too loud for the microphone and got distorted (clipping).' : '';
+  return `${what} ${why}${clip} This is about the recording, not the recitation.`;
+}
+
 
 export function AnalysisPage() {
   const { profiles, nav, go, settings, reload, toast } = useApp();
@@ -48,6 +66,12 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
   useEffect(() => { if (p.audioId) db.getBlob(p.audioId).then(setBlob); }, [p.audioId]);
 
   const yRange = useMemo<[number, number]>(() => { const lo = Number.isFinite(a.pitch.p2) ? a.pitch.p2 / 1.25 : 60, hi = Number.isFinite(a.pitch.p98) ? a.pitch.p98 * 1.25 : 600; return [Math.max(40, lo), Math.min(2000, hi)]; }, [a]);
+  // stretches with no pitch kept: silence, breaths, unvoiced consonants and anything too aperiodic to measure
+  const unvoiced = useMemo(() => {
+    const out: { t0: number; t1: number; color: string }[] = []; const f = a.frames.f0, hop = a.frames.hopSec; let st = -1;
+    for (let i = 0; i <= f.length; i++) { const un = i < f.length && !Number.isFinite(f[i]); if (un && st < 0) st = i; else if (!un && st >= 0) { out.push({ t0: st * hop, t1: i * hop, color: 'rgba(120,112,90,0.18)' }); st = -1; } }
+    return out;
+  }, [a]);
   const bands = useMemo(() => {
     const b = a.sustained.map(s => ({ t0: s.start, t1: s.end, color: C.sustained }));
     // active-but-unpitched frames (consonants, breath, noise)
@@ -89,12 +113,12 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
       {(a.quality.notes.length > 0 || a.confidence.level !== 'high') && <div className={`banner ${a.confidence.level === 'low' ? 'warn' : 'info'}`}><b>Processing confidence: {a.confidence.level}.</b> {[...a.quality.notes, ...a.confidence.reasons].join(' ')}</div>}
 
       <section className="grid stats">
-        <Stat label="Median F0" value={fmt(a.pitch.median)} unit=" Hz" hint={EXPLAIN.f0} />
-        <Stat label="Nearest note" value={med ? `${med.label}` : '—'} unit={med ? ` ${med.cents >= 0 ? '+' : ''}${med.cents}¢` : ''} hint="Nearest equal-tempered note to the median pitch (A4 = 440 Hz unless changed in Settings). An analytical reference only, not a target for recitation." />
+        <Stat label="Typical pitch" value={fmt(a.pitch.median)} unit=" Hz" hint={EXPLAIN.f0} />
+        <Stat label="Nearest note" value={med ? `${med.label}` : '—'} unit={med ? ` ${med.cents >= 0 ? '+' : ''}${med.cents}¢` : ''} hint={EXPLAIN.note} />
         <Stat label="Range" value={`${fmt(a.pitch.p2)}–${fmt(a.pitch.p98)}`} unit=" Hz" hint={EXPLAIN.range} />
-        <Stat label="Span" value={fmt(a.pitch.robustRangeSemis, 1)} unit=" st" hint={EXPLAIN.range} />
+        <Stat label="Range in notes" value={fmt(a.pitch.robustRangeSemis, 1)} unit=" steps" hint={EXPLAIN.span} />
         <Stat label="Stability" value={fmt(a.control.stabilityCents)} unit="¢" hint={EXPLAIN.stability} />
-        <Stat label="Audio quality" value={a.quality.rating} hint={`${EXPLAIN.snr} SNR ≈ ${fmt(a.quality.snrDb)} dB · clipping ${fmt(a.quality.clippingPct, 2)}% · voiced ${fmt(a.quality.voicedPct)}% of frames.`} tone={a.quality.rating === 'poor' ? 'warn' : undefined} />
+        <Stat label="Audio quality" value={a.quality.rating} hint={qualityText(a.quality)} tone={a.quality.rating === 'poor' ? 'warn' : undefined} />
       </section>
 
       <section className="card viz">
@@ -107,10 +131,14 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
         <TimeChart {...tp} ariaLabel="Pitch contour" height={260} spec={{ yMode: 'logHz', yRange, noteAxis: true, a4: a.config.a4Hz, yLabel: 'F0 (Hz)', yUnit: ' Hz', bands, playheads,
           series: [{ values: a.frames.f0, t0: 0, hop: a.frames.hopSec, color: C.ref, label: 'F0', width: 1.8 }],
           hLines: [{ y: a.pitch.p85, color: C.warn, label: 'high region (85th pct)' }, { y: a.pitch.p15, color: C.accent, label: 'low region (15th pct)' }] }} />
+        <div className="viz-label">Pitch confidence (1 − YIN aperiodicity) <span className="legend"><i style={{ background: 'rgba(120,112,90,0.18)' }} /> no pitch kept (silence, breath, unvoiced consonants) <i className="dash" style={{ borderColor: C.warn }} /> voicing threshold</span></div>
+        <TimeChart {...tp} ariaLabel="Pitch confidence and voiced regions" height={110} spec={{ yMode: 'linear', yRange: [0, 1], yLabel: 'confidence', bands: unvoiced, playheads,
+          series: [{ values: a.frames.conf, t0: 0, hop: a.frames.hopSec, color: C.ref, label: 'confidence', width: 1.2 }],
+          hLines: [{ y: 1 - a.config.maxAperiodicity, color: C.warn, label: 'voicing threshold' }] }} />
         <div className="viz-label">Musical note timeline — click a note to hear it</div>
         {a.notes.length ? <NoteTimeline {...tp} notes={a.notes} color={C.ref} playheads={playheads} onPlayNote={n => player.play(n.start, n.end)} /> : <div className="hint">No stable notes detected. Notes are only assigned to steady, clearly pitched segments.</div>}
         <div className="viz-label">Spectrogram{noteScale ? ' (note scale: a dotted line at every C; low notes look soft because the frequency bins there are wider than a semitone)' : ''}</div>
-        {a.spectrogram ? <Spectrogram {...tp} spec={a.spectrogram} maxHz={maxHz} noteScale={noteScale} a4={a.config.a4Hz} label="Reference" playheads={playheads} overlayF0={overlay ? { values: a.frames.f0, hop: a.frames.hopSec, color: 'rgba(185,105,74,0.95)' } : undefined} /> : <div className="hint">Spectrogram not stored in imported JSON profiles.</div>}
+        {a.spectrogram ? <Spectrogram {...tp} spec={a.spectrogram} maxHz={maxHz} noteScale={noteScale} a4={a.config.a4Hz} label="Reference" playheads={playheads} overlayF0={overlay ? { values: a.frames.f0, hop: a.frames.hopSec, color: 'rgba(184,121,96,0.95)' } : undefined} /> : <div className="hint">Spectrogram not stored in imported JSON profiles.</div>}
         <div className="viz-label">Energy contour (RMS, dBFS)</div>
         <TimeChart {...tp} ariaLabel="Energy contour" height={120} spec={{ yMode: 'linear', yRange: [Math.max(-90, a.quality.noiseFloorDb - 6), Math.min(0, a.quality.speechLevelDb + 8)], yLabel: 'dBFS', yUnit: ' dB', playheads, series: [{ values: a.frames.rmsDb, t0: 0, hop: a.frames.hopSec, color: C.accent, label: 'Level', width: 1.2 }] }} />
       </section>
@@ -142,22 +170,22 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
         <section className="card"><h2>Vocal control</h2>
           <div className="grid stats compact">
             <Stat label="Local stability" value={fmt(a.control.stabilityCents)} unit="¢" hint={EXPLAIN.stability} />
-            <Stat label="Held-note variability" value={fmt(a.control.sustainedStdCents)} unit="¢" hint="Median pitch standard deviation inside sustained segments (held vowels / elongations)." />
-            <Stat label="Fluctuation (jitter)" value={fmt(a.control.jitterCents, 1)} unit="¢" hint={EXPLAIN.jitter} />
+            <Stat label="Held-note variability" value={fmt(a.control.sustainedStdCents)} unit="¢" hint={EXPLAIN.heldVar} />
+            <Stat label="Tiny wobbles" value={fmt(a.control.jitterCents, 1)} unit="¢" hint={EXPLAIN.jitter} />
             <Stat label="End-of-note change" value={fmt(a.control.endDropCents)} unit="¢" hint={EXPLAIN.endDrop} />
             <Stat label="Smooth transitions" value={fmt(a.control.smoothTransitionPct)} unit="%" hint={EXPLAIN.smooth} />
-            <Stat label="Vibrato on held notes" value={fmt(a.control.vibratoPresentPct)} unit="%" hint={`${EXPLAIN.vibrato}${Number.isFinite(a.control.vibratoRateHz) ? ` Detected rate ≈ ${fmt(a.control.vibratoRateHz, 1)} Hz, extent ±${fmt(a.control.vibratoExtentCents)}¢.` : ''}`} />
+            <Stat label="Vibrato on held notes" value={fmt(a.control.vibratoPresentPct)} unit="%" hint={`${EXPLAIN.vibrato}${Number.isFinite(a.control.vibratoRateHz) ? ` In this voice the wave goes up and down about ${fmt(a.control.vibratoRateHz, 1)} times a second, by about ${fmt(a.control.vibratoExtentCents)}¢.` : ''}`} />
             <Stat label="Phrases" value={`${a.control.phraseCount}`} unit={` · ${fmt(a.control.phraseMeanSec, 1)} s avg`} hint={EXPLAIN.phrase} />
-            <Stat label="Pauses" value={`${a.control.pauseCount}`} unit={` · ${a.control.breathPauseCount} breath-length`} hint="Short: <0.5 s; breath-length: 0.5–1.6 s; section break: >1.6 s." />
+            <Stat label="Pauses" value={`${a.control.pauseCount}`} unit={` · ${a.control.breathPauseCount} breath-length`} hint={EXPLAIN.pauses} />
           </div>
         </section>
         <section className="card"><h2>Tone & texture <span className="muted">(measured)</span></h2>
           <div className="grid stats compact">
-            <Stat label="Spectral centroid" value={fmt(a.timbre.centroidHz)} unit=" Hz" hint={EXPLAIN.centroid} />
-            <Stat label="Bandwidth" value={fmt(a.timbre.bandwidthHz)} unit=" Hz" hint={EXPLAIN.bandwidth} />
-            <Stat label="Roll-off (85%)" value={fmt(a.timbre.rolloffHz)} unit=" Hz" hint={EXPLAIN.rolloff} />
-            <Stat label="Flatness" value={fmt(a.timbre.flatness, 3)} hint={EXPLAIN.flatness} />
-            <Stat label="HNR estimate" value={fmt(a.timbre.hnrDb, 1)} unit=" dB" hint={EXPLAIN.hnr} />
+            <Stat label="Tone centre" value={fmt(a.timbre.centroidHz)} unit=" Hz" hint={EXPLAIN.centroid} />
+            <Stat label="Tone spread" value={fmt(a.timbre.bandwidthHz)} unit=" Hz" hint={EXPLAIN.bandwidth} />
+            <Stat label="Upper tone limit" value={fmt(a.timbre.rolloffHz)} unit=" Hz" hint={EXPLAIN.rolloff} />
+            <Stat label="Tone or hiss" value={fmt(a.timbre.flatness, 3)} hint={EXPLAIN.flatness} />
+            <Stat label="Voice clarity" value={fmt(a.timbre.hnrDb, 1)} unit=" dB" hint={EXPLAIN.hnr} />
             <Stat label="Brightness" value={fmt(a.timbre.brightness * 100)} unit="%" hint={EXPLAIN.brightness} />
             <Stat label="Dynamic range" value={fmt(a.timbre.dynamicRangeDb, 1)} unit=" dB" hint={EXPLAIN.dyn} />
             <Stat label="Loudness variation" value={fmt(a.timbre.loudnessStdDb, 1)} unit=" dB" hint={EXPLAIN.loud} />

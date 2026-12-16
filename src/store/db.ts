@@ -11,11 +11,17 @@ export interface Profile {
   name: string; title: string; category: string; notes: string;
   maqamLabel: string; transcript: string; transcriptMap: Record<number, number>; sectionNames: Record<number, string>;
   createdAt: number; audioId: string | null; audioMime: string | null; analysis: Analysis;
+  /** passages the learner marked as difficult (reference time, seconds) */
+  bookmarks?: { t0: number; t1: number }[];
 }
 
 export interface Session {
   id: string; createdAt: number; refId: string; userId: string; refName: string; refTitle: string;
   section: { start: number; end: number } | null; comparison: Comparison; coach: CoachResult; source: 'live' | 'studio';
+  /** reference phrases the learner left out because the alignment looked wrong */
+  excluded?: number[];
+  /** The learner stopped before the end of the chosen passage: only the part up to `at` (reference seconds) was compared. */
+  stoppedEarly?: { at: number; end: number };
 }
 
 const DB_NAME = 'qiraat-voice-lab', VERSION = 1;
@@ -36,7 +42,9 @@ function tx<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore) 
   return open().then(db => new Promise<T>((res, rej) => {
     const t = db.transaction(store, mode); const s = t.objectStore(store); const req = fn(s); let val: T;
     if (req) req.onsuccess = () => { val = req.result; };
-    t.oncomplete = () => res(val); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    t.oncomplete = () => res(val);
+    const fail = () => rej(t.error ?? new Error('this browser refused to save it (storage may be full, or turned off as in some private windows)'));
+    t.onerror = fail; t.onabort = fail;
   }));
 }
 
@@ -47,8 +55,15 @@ const local = {
   put: (store: string, value: object) => tx<IDBValidKey>(store, 'readwrite', s => s.put(value)),
   del: (store: string, id: string) => tx<undefined>(store, 'readwrite', s => s.delete(id) as IDBRequest<undefined>),
   clear: async () => { for (const s of ['profiles', 'blobs', 'sessions']) await tx(s, 'readwrite', st => st.clear()); },
-  putBlob: (id: string, blob: Blob) => tx('blobs', 'readwrite', s => s.put({ id, blob })),
-  getBlob: async (id: string): Promise<Blob | null> => { const r = await tx<{ blob: Blob } | undefined>('blobs', 'readonly', s => s.get(id) as any); return r?.blob ?? null; },
+  // Safari Private Browsing (and other ephemeral WebKit sessions) refuse Blobs in IndexedDB with a null error: keep the bytes instead
+  putBlob: async (id: string, blob: Blob) => {
+    try { return await tx('blobs', 'readwrite', s => s.put({ id, blob })); }
+    catch { const bytes = await blob.arrayBuffer(); return tx('blobs', 'readwrite', s => s.put({ id, bytes, type: blob.type })); }
+  },
+  getBlob: async (id: string): Promise<Blob | null> => {
+    const r = await tx<{ blob?: Blob; bytes?: ArrayBuffer; type?: string } | undefined>('blobs', 'readonly', s => s.get(id) as any);
+    return r?.blob ?? (r?.bytes ? new Blob([r.bytes], { type: r.type || '' }) : null);
+  },
 };
 
 // ---------------------------------------------------------------- library folder mirror

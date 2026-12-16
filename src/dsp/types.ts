@@ -53,6 +53,10 @@ export interface QualityReport {
   voicedPct: number;
   rating: 'good' | 'fair' | 'poor';
   notes: string[];
+  /** false when the recording has almost no pauses, so the background level could not be measured (older analyses: absent) */
+  backgroundMeasured?: boolean;
+  /** median pitch confidence (0–1) over voiced frames: how clearly the pitch could be read */
+  pitchClarity?: number;
 }
 
 export interface FrameData {

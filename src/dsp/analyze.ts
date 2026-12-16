@@ -374,6 +374,36 @@ export function spectralFeatures(spec: Spectrogram, f0: Float32Array, hopSec: nu
 }
 
 // ---------------------------------------------------------------- structure
+/**
+ * Breaks in the voice that the loudness-based segmentation misses: in reverberant rooms, over background sound, or in
+ * recordings whose pauses were edited out, a breath leaves no silence, only a stretch with no pitch. Such a stretch
+ * ends a phrase when it is a clear breath (≥ 0.3 s and ≥ 6 dB quieter than the voice, both parts ≥ 1 s). A phrase still
+ * longer than 8 s is then split at its longest breaks in pitch (≥ 0.15 s, longer and quieter first) while both parts
+ * stay ≥ 2 s, so long recitations can be practised phrase by phrase. Boundaries are only ever placed in real breaks.
+ */
+export function splitAtBreaks(ranges: [number, number][], f0: Float32Array, rmsDb: Float32Array, hopSec: number): [number, number][] {
+  const voicedDb: number[] = []; for (let q = 0; q < f0.length; q++) if (Number.isFinite(f0[q])) voicedDb.push(rmsDb[q]);
+  if (voicedDb.length < 20) return ranges;
+  const voice = median(voicedDb), sec = (n: number) => n * hopSec;
+  const gapsIn = (s: number, e: number) => {
+    const out: { a: number; b: number; quiet: number }[] = [];
+    for (let q = s; q < e; ) {
+      if (Number.isFinite(f0[q])) { q++; continue; }
+      let r = q; while (r < e && !Number.isFinite(f0[r])) r++;
+      if (q > s && r < e && sec(r - q) >= 0.15) { const d: number[] = []; for (let k = q; k < r; k++) d.push(rmsDb[k]); out.push({ a: q, b: r, quiet: voice - median(d) }); }
+      q = r;
+    }
+    return out;
+  };
+  const cut = (s: number, e: number, ok: (g: { a: number; b: number; quiet: number }, s: number, e: number) => boolean, rank: (g: { a: number; b: number; quiet: number }) => number): [number, number][] => {
+    const best = gapsIn(s, e).filter(g => ok(g, s, e)).sort((x, y) => rank(y) - rank(x))[0];
+    return best ? [...cut(s, best.a, ok, rank), ...cut(best.b, e, ok, rank)] : [[s, e]];
+  };
+  const breaths = ranges.flatMap(([s, e]) => cut(s, e, (g, a, b) => sec(g.b - g.a) >= 0.3 && g.quiet >= 6 && sec(g.a - a) >= 1 && sec(b - g.b) >= 1, g => g.quiet + 10 * sec(g.b - g.a)));
+  const long = (g: { a: number; b: number }, a: number, b: number) => sec(b - a) > 8 && sec(g.a - a) >= 2 && sec(b - g.b) >= 2;
+  return breaths.flatMap(([s, e]) => cut(s, e, long, g => sec(g.b - g.a) + 0.02 * Math.max(0, g.quiet)));
+}
+
 export function segmentPhrases(active: Uint8Array, f0: Float32Array, rmsDb: Float32Array, hopSec: number, minPauseMs: number) {
   const minPause = Math.round(minPauseMs / 1000 / hopSec), minPhrase = Math.round(0.25 / hopSec);
   // close short gaps
@@ -381,20 +411,18 @@ export function segmentPhrases(active: Uint8Array, f0: Float32Array, rmsDb: Floa
   while (i < act.length) {
     if (!act[i]) { let j = i; while (j < act.length && !act[j]) j++; if (i > 0 && j < act.length && j - i < minPause) act.fill(1, i, j); i = j; } else i++;
   }
-  const phrases: Phrase[] = []; const pauses: Pause[] = [];
-  let s = -1;
-  for (let k = 0; k <= act.length; k++) {
+  let ranges: [number, number][] = [];
+  for (let k = 0, s = -1; k <= act.length; k++) {
     const on = k < act.length && act[k] === 1;
-    if (on && s < 0) s = k;
-    else if (!on && s >= 0) {
-      if (k - s >= minPhrase) {
-        const hz: number[] = [], db: number[] = []; let v = 0;
-        for (let q = s; q < k; q++) { db.push(rmsDb[q]); if (Number.isFinite(f0[q])) { hz.push(f0[q]); v++; } }
-        const midi = hz.map(h => hzToMidi(h));
-        phrases.push({ start: s * hopSec, end: k * hopSec, duration: (k - s) * hopSec, medianHz: median(hz), rangeSemis: midi.length > 4 ? percentile(midi, 95) - percentile(midi, 5) : 0, meanDb: mean(db), voicedPct: (v / (k - s)) * 100 });
-      }
-      s = -1;
-    }
+    if (on && s < 0) s = k; else if (!on && s >= 0) { if (k - s >= minPhrase) ranges.push([s, k]); s = -1; }
+  }
+  ranges = splitAtBreaks(ranges, f0, rmsDb, hopSec);
+  const phrases: Phrase[] = []; const pauses: Pause[] = [];
+  for (const [s, k] of ranges) {
+    const hz: number[] = [], db: number[] = []; let v = 0;
+    for (let q = s; q < k; q++) { db.push(rmsDb[q]); if (Number.isFinite(f0[q])) { hz.push(f0[q]); v++; } }
+    const midi = hz.map(h => hzToMidi(h));
+    phrases.push({ start: s * hopSec, end: k * hopSec, duration: (k - s) * hopSec, medianHz: median(hz), rangeSemis: midi.length > 4 ? percentile(midi, 95) - percentile(midi, 5) : 0, meanDb: mean(db), voicedPct: (v / (k - s)) * 100 });
   }
   for (let p = 1; p < phrases.length; p++) {
     const st = phrases[p - 1].end, en = phrases[p].start, d = en - st;
@@ -503,15 +531,26 @@ export function analyzeSignal(x: Float32Array, source: SourceInfo, cfg: Analysis
   const snr = vad.speechLevelDb - vad.noiseFloorDb;
   const clippingPct = (clip / Math.max(1, x.length)) * 100;
   const qNotes: string[] = [];
-  if (snr < 15) qNotes.push('Background noise is high relative to the voice; pitch and timbre measurements are less reliable.');
+  // The background is the level of the quietest moments. A recitation with almost no pauses (continuous voice, echo, edited
+  // breaths) has no quiet moments: its "background" is then just the quieter voice, so it says nothing about noise.
+  // Measurable when there are clearly quiet moments, or real pauses (stretches of ≥ 0.4 s with no pitch, whatever fills them).
+  let quiet = 0; for (let i = 0; i < rmsRaw.length; i++) if (rmsRaw[i] < vad.speechLevelDb - 15) quiet++;
+  let pauseFrames = 0; for (let i = 0; i < f0.length; ) { if (Number.isFinite(f0[i])) { i++; continue; } let j = i; while (j < f0.length && !Number.isFinite(f0[j])) j++; if ((j - i) * hopSec >= 0.4) pauseFrames += j - i; i = j; }
+  const backgroundMeasured = quiet / Math.max(1, rmsRaw.length) >= 0.05 || pauseFrames * hopSec >= Math.max(0.5, 0.03 * f0.length * hopSec);
+  const clarityVals: number[] = []; for (let i = 0; i < conf.length; i++) if (Number.isFinite(f0[i])) clarityVals.push(conf[i]);
+  const pitchClarity = clarityVals.length ? median(clarityVals) : 0;
+  if (!backgroundMeasured) qNotes.push('This recording has almost no pauses, so the background sound could not be measured; the rating is based on how clearly the pitch could be read.');
+  else if (snr < 15) qNotes.push('Background noise is high relative to the voice; pitch and timbre measurements are less reliable.');
   if (clippingPct > 0.05) qNotes.push('Clipping detected: the recording was too loud at some point, which distorts timbre measurements.');
   if (linToDb(peak) < -30) qNotes.push('Recording level is very low.');
   if (voicedPct < 15) qNotes.push('Very little clearly pitched voice was found.');
-  const rating: QualityReport['rating'] = snr >= 25 && clippingPct < 0.05 && voicedPct >= 20 ? 'good' : snr >= 15 && clippingPct < 0.5 ? 'fair' : 'poor';
+  const rating: QualityReport['rating'] = backgroundMeasured
+    ? (snr >= 25 && clippingPct < 0.05 && voicedPct >= 20 ? 'good' : snr >= 15 && clippingPct < 0.5 ? 'fair' : 'poor')
+    : (pitchClarity >= 0.85 && voicedPct >= 40 && clippingPct < 0.05 ? 'good' : pitchClarity >= 0.75 && voicedPct >= 20 && clippingPct < 0.5 ? 'fair' : 'poor');
   const quality: QualityReport = {
     peakDb: linToDb(peak), rmsDb: linToDb(Math.sqrt(sumSq / Math.max(1, x.length))),
     noiseFloorDb: vad.noiseFloorDb, speechLevelDb: vad.speechLevelDb, snrDb: snr, clippingPct,
-    silencePct: (1 - activeFrames / Math.max(1, f0.length)) * 100, voicedPct, rating, notes: qNotes,
+    silencePct: (1 - activeFrames / Math.max(1, f0.length)) * 100, voicedPct, rating, notes: qNotes, backgroundMeasured, pitchClarity,
   };
 
   const confVals: number[] = []; for (let i = 0; i < conf.length; i++) if (Number.isFinite(f0[i])) confVals.push(conf[i]);

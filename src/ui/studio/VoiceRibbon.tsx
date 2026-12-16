@@ -30,16 +30,16 @@ export const MARK_COLOR: Record<InsightKind, string> = {
 
 // natural theme: olive/sage reciter, terracotta for the user, ink for text and playheads
 const COL = {
-  grid: 'rgba(74,77,65,0.07)', text: 'rgba(74,77,65,0.62)', faint: 'rgba(74,77,65,0.42)', ink: '#2f3229', cream: '#fbf9f4', good: '#5f8455',
-  ref: '#5e6b3a', refBand: 'rgba(143,162,134,0.34)', refGlow: 'rgba(94,107,58,0.07)', refLow: 'rgba(94,107,58,0.42)',
-  user: '#b9694a', userBand: 'rgba(201,129,99,0.24)', userGlow: 'rgba(185,105,74,0.09)', userLow: 'rgba(185,105,74,0.5)',
-  higher: 'rgba(185,105,74,0.15)', lower: 'rgba(110,125,150,0.17)', match: 'rgba(143,162,134,0.30)',
+  grid: 'rgba(74,77,65,0.07)', text: 'rgba(74,77,65,0.62)', faint: 'rgba(74,77,65,0.42)', ink: '#34372f', cream: '#fbf9f4', good: '#5f8455',
+  ref: '#68764f', refBand: 'rgba(160,172,145,0.34)', refGlow: 'rgba(104,118,79,0.07)', refLow: 'rgba(104,118,79,0.42)',
+  user: '#b87960', userBand: 'rgba(198,139,114,0.24)', userGlow: 'rgba(184,121,96,0.09)', userLow: 'rgba(184,121,96,0.5)',
+  higher: 'rgba(184,121,96,0.15)', lower: 'rgba(110,125,150,0.17)', match: 'rgba(160,172,145,0.30)',
 };
 const FONT = 'ui-sans-serif, -apple-system, system-ui, sans-serif';
 // high voice warm sand, middle sage, low voice slate
 export const REG: Record<Register, { fill: string; line: string; text: string; band: string; name: string }> = {
   high: { fill: 'rgba(205,160,80,0.2)', line: 'rgba(170,128,52,0.75)', text: '#8a6626', band: 'rgba(205,160,80,0.075)', name: 'High voice' },
-  middle: { fill: 'rgba(143,162,134,0.2)', line: 'rgba(94,107,58,0.6)', text: '#4f5c33', band: 'rgba(0,0,0,0)', name: 'Middle voice' },
+  middle: { fill: 'rgba(160,172,145,0.2)', line: 'rgba(104,118,79,0.6)', text: '#4f5c33', band: 'rgba(0,0,0,0)', name: 'Middle voice' },
   low: { fill: 'rgba(125,138,160,0.2)', line: 'rgba(95,111,138,0.75)', text: '#4f5e78', band: 'rgba(125,138,160,0.085)', name: 'Low voice' },
 };
 const LANE_T = 30;
@@ -273,7 +273,7 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   // the reciter's resting pitches: dashed guides (the most-used one, "home", a little stronger)
   for (const l of T.levels) {
     if (l.semis < lo || l.semis > hi) continue; const yy = Math.round(y(l.semis)) + 0.5;
-    ctx.strokeStyle = l.home ? 'rgba(94,107,58,0.42)' : 'rgba(94,107,58,0.24)'; ctx.setLineDash(l.home ? [6, 4] : [2, 4]); ctx.lineWidth = 1;
+    ctx.strokeStyle = l.home ? 'rgba(104,118,79,0.42)' : 'rgba(104,118,79,0.24)'; ctx.setLineDash(l.home ? [6, 4] : [2, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(PL, yy); ctx.lineTo(plotR, yy); ctx.stroke();
   }
   ctx.setLineDash([]);
@@ -282,9 +282,9 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   ctx.save(); ctx.beginPath(); ctx.rect(PL - 6, 0, plotR - PL + 12, h); ctx.clip();
 
   const curPh = ph != null ? P.phrases.findIndex(q => ph >= q.start && ph <= q.end) : -1;
-  if (curPh >= 0 && LY.current) { const q = P.phrases[curPh]; ctx.fillStyle = 'rgba(94,107,58,0.035)'; ctx.fillRect(x(q.start), top - 8, x(q.end) - x(q.start), bot - top + 16); }
+  if (curPh >= 0 && LY.current) { const q = P.phrases[curPh]; ctx.fillStyle = 'rgba(104,118,79,0.035)'; ctx.fillRect(x(q.start), top - 8, x(q.end) - x(q.start), bot - top + 16); }
   const sel = preview ?? P.selection;
-  if (sel) { const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(143,162,134,0.22)'); g.addColorStop(1, 'rgba(143,162,134,0.05)'); ctx.fillStyle = g; ctx.fillRect(x(sel.t0), top - 8, x(sel.t1) - x(sel.t0), iy1 - top + 8); ctx.strokeStyle = 'rgba(94,107,58,0.35)'; for (const t of [sel.t0, sel.t1]) { ctx.beginPath(); ctx.moveTo(Math.round(x(t)) + 0.5, top - 8); ctx.lineTo(Math.round(x(t)) + 0.5, iy1); ctx.stroke(); } }
+  if (sel) { const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(160,172,145,0.22)'); g.addColorStop(1, 'rgba(160,172,145,0.05)'); ctx.fillStyle = g; ctx.fillRect(x(sel.t0), top - 8, x(sel.t1) - x(sel.t0), iy1 - top + 8); ctx.strokeStyle = 'rgba(104,118,79,0.35)'; for (const t of [sel.t0, sel.t1]) { ctx.beginPath(); ctx.moveTo(Math.round(x(t)) + 0.5, top - 8); ctx.lineTo(Math.round(x(t)) + 0.5, iy1); ctx.stroke(); } }
 
   // reference points
   const fpp = (v.t1 - v.t0) / T.hop / (plotR - PL);
@@ -334,7 +334,7 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   for (const n of noteViews) {
     const c = REG[n.reg]; ctx.fillStyle = 'rgba(253,252,248,0.9)'; roundRect(ctx, n.a, n.yy - hb / 2, n.b - n.a, hb, Math.min(hb / 2, 5)); ctx.fill(); ctx.fillStyle = c.fill; ctx.fill();
     const judged = n.off != null; const ok = judged && onPitch(n.off!);
-    ctx.strokeStyle = !judged ? c.line : ok ? 'rgba(95,132,85,0.9)' : n.off! > 0 ? 'rgba(185,105,74,0.9)' : 'rgba(95,111,138,0.9)'; ctx.lineWidth = judged ? 1.5 : 1;
+    ctx.strokeStyle = !judged ? c.line : ok ? 'rgba(95,132,85,0.9)' : n.off! > 0 ? 'rgba(184,121,96,0.9)' : 'rgba(95,111,138,0.9)'; ctx.lineWidth = judged ? 1.5 : 1;
     roundRect(ctx, n.a + 0.5, n.yy - hb / 2 + 0.5, Math.max(1, n.b - n.a - 1), hb - 1, Math.min(hb / 2, 5)); ctx.stroke();
   }
   if (lit && LY.notes && activeN && nowT != null) { // the note sounding now: lit, filled up to the moment like a karaoke bar
@@ -345,8 +345,8 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   }
 
   const fiveSemis = (5 * (bot - top)) / (hi - lo); // only steps of up to 5 semitones are joined
-  drawJoins(ctx, refRuns, 'rgba(94,107,58,0.5)', JOIN_SEC + step * T.hop, fiveSemis);
-  if (userRuns.length) drawJoins(ctx, userRuns, 'rgba(185,105,74,0.55)', JOIN_SEC, fiveSemis);
+  drawJoins(ctx, refRuns, 'rgba(104,118,79,0.5)', JOIN_SEC + step * T.hop, fiveSemis);
+  if (userRuns.length) drawJoins(ctx, userRuns, 'rgba(184,121,96,0.55)', JOIN_SEC, fiveSemis);
 
   // reference voice (the part still to come is quieter while listening)
   const refCol = { glow: COL.refGlow, band: COL.refBand, core: COL.ref, low: COL.refLow }; const bandS = noteViews.length ? 3.5 : 6; // a slimmer loudness band lets the note boxes read
@@ -395,7 +395,7 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
       if (!claim(xx - tw / 2 - 7, ly - 7, xx + tw / 2 + 3, ly + 7)) continue;
       ctx.fillStyle = COL.ref; ctx.strokeStyle = COL.cream; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(xx, yy, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(250,248,243,0.82)'; roundRect(ctx, xx - tw / 2 - 8, ly - 7, tw + 12, 14, 5); ctx.fill();
-      const tx = xx - tw / 2 - 4; ctx.beginPath(); if (up) { ctx.moveTo(tx - 3, ly + 2); ctx.lineTo(tx + 3, ly + 2); ctx.lineTo(tx, ly - 3); } else { ctx.moveTo(tx - 3, ly - 2); ctx.lineTo(tx + 3, ly - 2); ctx.lineTo(tx, ly + 3); } ctx.closePath(); ctx.fillStyle = 'rgba(94,107,58,0.7)'; ctx.fill();
+      const tx = xx - tw / 2 - 4; ctx.beginPath(); if (up) { ctx.moveTo(tx - 3, ly + 2); ctx.lineTo(tx + 3, ly + 2); ctx.lineTo(tx, ly - 3); } else { ctx.moveTo(tx - 3, ly - 2); ctx.lineTo(tx + 3, ly - 2); ctx.lineTo(tx, ly + 3); } ctx.closePath(); ctx.fillStyle = 'rgba(104,118,79,0.7)'; ctx.fill();
       ctx.fillStyle = COL.ref; ctx.textAlign = 'left'; ctx.fillText(txt, xx - tw / 2 + 2, ly + 0.5);
     }
   }
@@ -405,7 +405,7 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   if (P.section) { ctx.fillStyle = 'rgba(252,250,246,0.72)'; const a = x(P.section.t0), b = x(P.section.t1); ctx.fillRect(0, top - 10, Math.max(0, a), iy1 - top + 10); ctx.fillRect(b, top - 10, w - b, iy1 - top + 10); }
 
   // loudness lane: the reciter filled, you as a line
-  if (LY.loudness) { const lane = iy1 - iy0; const g = ctx.createLinearGradient(0, iy0, 0, iy1); g.addColorStop(0, 'rgba(143,162,134,0.55)'); g.addColorStop(1, 'rgba(143,162,134,0.12)');
+  if (LY.loudness) { const lane = iy1 - iy0; const g = ctx.createLinearGradient(0, iy0, 0, iy1); g.addColorStop(0, 'rgba(160,172,145,0.55)'); g.addColorStop(1, 'rgba(160,172,145,0.12)');
     ctx.beginPath(); ctx.moveTo(PL, iy1); const cols = Math.ceil((plotR - PL) / 2); const edge: [number, number][] = [];
     for (let k = 0; k <= cols; k++) {
       const px = PL + k * 2; const ta = tAt(px), tb = tAt(px + 2); let e = 0;
@@ -413,7 +413,7 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
       const yy = iy1 - e * lane * 0.95; ctx.lineTo(px, yy); edge.push([px, yy]);
     }
     ctx.lineTo(plotR, iy1); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(94,107,58,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); edge.forEach(([px, yy], k) => (k ? ctx.lineTo(px, yy) : ctx.moveTo(px, yy))); ctx.stroke();
+    ctx.strokeStyle = 'rgba(104,118,79,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); edge.forEach(([px, yy], k) => (k ? ctx.lineTo(px, yy) : ctx.moveTo(px, yy))); ctx.stroke();
     if (U && hasUser && U.energy) {
       ctx.strokeStyle = COL.user; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.beginPath(); let pen = false, lastT = -1;
       const a = Math.max(0, nearest(U.times, v.t0) - 1), b = Math.min(U.times.length - 1, nearest(U.times, v.t1) + 1); const us = Math.max(1, Math.floor((b - a) / (plotR - PL)));
@@ -429,8 +429,8 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   if (ph != null && ph >= v.t0 && ph <= v.t1) {
     headLine(ph); const s = refAt(ph);
     if (Number.isFinite(s)) { const xx = x(ph), yy = y(s); dot(xx, yy, COL.ref);
-      if (LY.current && P.active && !hasUser && !activeN) tags.push(() => { const nm = describeHz(hzOf(s), a4).label; const right = xx + 14 + 40 < plotR; pill(ctx, nm, right ? xx + 14 : xx - 14, yy, COL.cream, COL.ref, { align: right ? 'left' : 'right', border: 'rgba(94,107,58,0.45)' }); });
-      tags.push(() => { ctx.strokeStyle = 'rgba(94,107,58,0.35)'; ctx.setLineDash([2, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PL, yy); ctx.lineTo(xx - 8, yy); ctx.stroke(); ctx.setLineDash([]); if (!(cross && cross.y <= bot && Math.abs(cross.y - yy) < 20)) pill(ctx, String(Math.round(hzOf(s))), PL - 4, yy, COL.ref, COL.cream, { align: 'right' }); }); }
+      if (LY.current && P.active && !hasUser && !activeN) tags.push(() => { const nm = describeHz(hzOf(s), a4).label; const right = xx + 14 + 40 < plotR; pill(ctx, nm, right ? xx + 14 : xx - 14, yy, COL.cream, COL.ref, { align: right ? 'left' : 'right', border: 'rgba(104,118,79,0.45)' }); });
+      tags.push(() => { ctx.strokeStyle = 'rgba(104,118,79,0.35)'; ctx.setLineDash([2, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PL, yy); ctx.lineTo(xx - 8, yy); ctx.stroke(); ctx.setLineDash([]); if (!(cross && cross.y <= bot && Math.abs(cross.y - yy) < 20)) pill(ctx, String(Math.round(hzOf(s))), PL - 4, yy, COL.ref, COL.cream, { align: 'right' }); }); }
   }
   if (lit && activeN && nowT != null) tags.push(() => { // "now" tag above the sounding note: its name, Hz and register
     const n = activeN, d = describeHz(hzOf(n.nb.semis), a4); const big = d.label, small = `${Math.round(hzOf(n.nb.semis))} Hz · ${REG[n.reg].name.toLowerCase()}`;
@@ -442,7 +442,7 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
     ctx.fillStyle = COL.ink; ctx.beginPath(); ctx.moveTo(cx - 5, cy + 12); ctx.lineTo(cx + 5, cy + 12); ctx.lineTo(cx, cy + 17); ctx.closePath(); ctx.fill();
   });
   const userTag = (t: number, s: number) => { if (!U || !Number.isFinite(s)) return; const xx = x(t), yy = y(s); dot(xx, yy, COL.user); if (U.baseHz) { const hz = Math.round(U.baseHz * 2 ** (s / 12)); const vs = activeN ? s - activeN.nb.semis : NaN; const verdict = !Number.isFinite(vs) ? '' : onPitch(vs) ? ' ✓' : ` ${vs > 0 ? '+' : '−'}${Math.abs(vs).toFixed(1)}`;
-      tags.push(() => { const right = xx + 12 + 90 < plotR; pill(ctx, `you ${hz} Hz${verdict}`, right ? xx + 12 : xx - 12, yy, COL.cream, COL.user, { align: right ? 'left' : 'right', border: 'rgba(185,105,74,0.5)' }); }); } };
+      tags.push(() => { const right = xx + 12 + 90 < plotR; pill(ctx, `you ${hz} Hz${verdict}`, right ? xx + 12 : xx - 12, yy, COL.cream, COL.user, { align: right ? 'left' : 'right', border: 'rgba(184,121,96,0.5)' }); }); } };
   if (uph != null && uph >= v.t0 && uph <= v.t1) { headLine(uph); userTag(uph, userAt(uph).s); }
   else if (P.recording && U && hasUser) { const n = U.times.length - 1; let i = n; while (i > 0 && !Number.isFinite(U.semis[i]) && U.times[n] - U.times[i] < 0.3) i--; if (Number.isFinite(U.semis[i]) && U.times[n] - U.times[i] < 0.3 && U.times[i] >= v.t0 && U.times[i] <= v.t1) userTag(U.times[i], U.semis[i]); }
 
@@ -450,11 +450,13 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
   hits.ph = []; ctx.font = `600 10px ${FONT}`; ctx.textAlign = 'center';
   P.phrases.forEach((q, i) => {
     const a = x(q.start), b = x(q.end); if (b < PL || a > plotR) return; const inSel = sel && q.start >= sel.t0 - 0.05 && q.end <= sel.t1 + 0.05; const vd = verdictOf(q);
-    ctx.fillStyle = inSel ? COL.ref : vd?.verdict === 'close' ? 'rgba(95,132,85,0.24)' : vd?.verdict === 'work' ? 'rgba(185,105,74,0.22)' : i === curPh ? 'rgba(94,107,58,0.26)' : 'rgba(120,112,90,0.11)';
+    ctx.fillStyle = inSel ? COL.ref : vd?.verdict === 'close' ? 'rgba(95,132,85,0.24)' : vd?.verdict === 'work' ? 'rgba(184,121,96,0.22)' : i === curPh ? 'rgba(104,118,79,0.26)' : 'rgba(120,112,90,0.11)';
     roundRect(ctx, a + 1, L.py, Math.max(3, b - a - 2), 14, 7); ctx.fill();
-    if (i === curPh && vd && !inSel) { ctx.strokeStyle = 'rgba(94,107,58,0.55)'; ctx.lineWidth = 1; roundRect(ctx, a + 1.5, L.py + 0.5, Math.max(3, b - a - 3), 13, 6.5); ctx.stroke(); }
-    const long = vd?.verdict === 'close' ? `${i + 1} · close` : vd?.verdict === 'work' ? `${i + 1} · practise` : String(i + 1);
-    const text = b - a > ctx.measureText(long).width + 24 ? long : String(i + 1);
+    if (i === curPh && vd && !inSel) { ctx.strokeStyle = 'rgba(104,118,79,0.55)'; ctx.lineWidth = 1; roundRect(ctx, a + 1.5, L.py + 0.5, Math.max(3, b - a - 3), 13, 6.5); ctx.stroke(); }
+    // the result is written as well as coloured: ✓ close, ! practise, ? unsure (alignment), – left out
+    const long = vd?.verdict === 'close' ? `${i + 1} ✓ close` : vd?.verdict === 'work' ? `${i + 1} ! practise` : vd?.verdict === 'uncertain' ? `${i + 1} ? unsure` : vd?.verdict === 'left-out' ? `${i + 1} – left out` : String(i + 1);
+    const short = vd?.verdict === 'close' ? `${i + 1}✓` : vd?.verdict === 'work' ? `${i + 1}!` : vd?.verdict === 'uncertain' ? `${i + 1}?` : String(i + 1);
+    const text = b - a > ctx.measureText(long).width + 24 ? long : b - a > ctx.measureText(short).width + 12 ? short : String(i + 1);
     if (b - a > 20) { ctx.fillStyle = inSel ? COL.cream : vd?.verdict === 'close' ? '#46663e' : vd?.verdict === 'work' ? '#9a5235' : COL.text; ctx.fillText(text, (a + b) / 2, L.py + 7.5); }
     hits.ph.push({ x0: a, x1: b, i });
   });
@@ -478,9 +480,9 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
     const prof = () => { ctx.beginPath(); ctx.moveTo(gx, yRaw(glo)); for (let b = 0; b < rows; b++) ctx.lineTo(gx + T.profile[b] * gw, ry(b)); ctx.lineTo(gx, yRaw(ghi)); ctx.closePath(); };
     const yH = y(T.registers.high), yL = y(T.registers.low);
     for (const [reg, y0, y1] of [['high', top - 20, yH], ['middle', yH, yL], ['low', yL, bot + 20]] as [Register, number, number][]) {
-      if (y1 <= y0) continue; ctx.save(); ctx.beginPath(); ctx.rect(gx, y0, gw + 2, y1 - y0); ctx.clip(); prof(); ctx.fillStyle = reg === 'middle' ? 'rgba(143,162,134,0.36)' : REG[reg].fill.replace(/[\d.]+\)$/, '0.45)'); ctx.fill(); ctx.restore();
+      if (y1 <= y0) continue; ctx.save(); ctx.beginPath(); ctx.rect(gx, y0, gw + 2, y1 - y0); ctx.clip(); prof(); ctx.fillStyle = reg === 'middle' ? 'rgba(160,172,145,0.36)' : REG[reg].fill.replace(/[\d.]+\)$/, '0.45)'); ctx.fill(); ctx.restore();
     }
-    prof(); ctx.strokeStyle = 'rgba(94,107,58,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+    prof(); ctx.strokeStyle = 'rgba(104,118,79,0.55)'; ctx.lineWidth = 1; ctx.stroke();
     if (U && hasUser) {
       if (cache.src !== U || cache.n !== U.times.length || cache.lo !== glo || cache.hi !== ghi) { cache.src = U; cache.n = U.times.length; cache.lo = glo; cache.hi = ghi; cache.prof = pitchProfile(U.semis, glo, ghi, rows); }
       const up = cache.prof!; ctx.strokeStyle = COL.user; ctx.lineWidth = 1.4; ctx.beginPath(); for (let b = 0; b < rows; b++) { const xx = gx + up[b] * gw; if (b) ctx.lineTo(xx, ry(b)); else ctx.moveTo(xx, ry(b)); } ctx.stroke();
@@ -517,7 +519,8 @@ function draw(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonProps,
     const q = P.phrases[hovP.i]; const vd = verdictOf(q); const { iMax, iMin } = extremes(q.start, q.end);
     const parts = [`Phrase ${hovP.i + 1}`, `${fmtT(q.start, true)}–${fmtT(q.end, true)}`, `${(q.end - q.start).toFixed(1)} s`];
     if (iMax >= 0) parts.push(`${Math.round(hzOf(T.semis[iMin]))}–${Math.round(hzOf(T.semis[iMax]))} Hz`);
-    if (vd) parts.push(vd.verdict === 'close' ? `close: about ${Math.round(vd.maeCents)}¢ from the reciter's melody` : vd.verdict === 'work' ? (vd.maeCents >= 60 ? `about ${Math.round(vd.maeCents)}¢ from the reciter's melody` : 'an issue is marked in it') : 'too little voice to compare');
+    if (vd) parts.push(vd.verdict === 'close' ? `close: about ${Math.round(vd.maeCents)}¢ from the reciter` : vd.verdict === 'work' ? (vd.maeCents >= 60 ? `about ${Math.round(vd.maeCents)}¢ from the reciter` : 'an issue is marked in it')
+      : vd.verdict === 'uncertain' ? `not judged: alignment uncertain${vd.reasons.length ? ` (${vd.reasons[0]})` : ''}` : vd.verdict === 'left-out' ? 'left out of the comparison' : 'too little voice to compare');
     parts.push('tap to practise');
     const text = parts.join(' · '); ctx.font = `500 11px ${FONT}`; const tw = ctx.measureText(text).width + 18;
     const lx = Math.max(4, Math.min(w - tw - 4, hx - tw / 2)); const ly = L.py - 30;
@@ -597,10 +600,10 @@ function drawMini(c: HTMLCanvasElement | null, w: number, h: number, P: RibbonPr
   const ctx = c.getContext('2d')!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, mh);
   const T = P.track, [lo, hi] = T.range; const x = (t: number) => PL + (t / T.duration) * (plotR - PL); const y = (s: number) => 4 + ((hi - s) / (hi - lo)) * (mh - 8);
   const step = Math.max(1, Math.floor(T.semis.length / (plotR - PL)));
-  ctx.strokeStyle = 'rgba(94,107,58,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); let pen = false;
+  ctx.strokeStyle = 'rgba(104,118,79,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); let pen = false;
   for (let i = 0; i < T.semis.length; i += step) { const s = T.semis[i]; if (!Number.isFinite(s)) { pen = false; continue; } if (pen) ctx.lineTo(x(i * T.hop), y(s)); else { ctx.moveTo(x(i * T.hop), y(s)); pen = true; } } ctx.stroke();
-  const U = P.getUser(); if (U && U.times.length) { ctx.strokeStyle = 'rgba(185,105,74,0.6)'; ctx.beginPath(); pen = false; const us = Math.max(1, Math.floor(U.times.length / (plotR - PL))); for (let i = 0; i < U.times.length; i += us) { const s = U.semis[i]; if (!Number.isFinite(s)) { pen = false; continue; } if (pen) ctx.lineTo(x(U.times[i]), y(s)); else { ctx.moveTo(x(U.times[i]), y(s)); pen = true; } } ctx.stroke(); }
+  const U = P.getUser(); if (U && U.times.length) { ctx.strokeStyle = 'rgba(184,121,96,0.6)'; ctx.beginPath(); pen = false; const us = Math.max(1, Math.floor(U.times.length / (plotR - PL))); for (let i = 0; i < U.times.length; i += us) { const s = U.semis[i]; if (!Number.isFinite(s)) { pen = false; continue; } if (pen) ctx.lineTo(x(U.times[i]), y(s)); else { ctx.moveTo(x(U.times[i]), y(s)); pen = true; } } ctx.stroke(); }
   for (const m of P.layers?.markers === false ? [] : P.markers) { ctx.fillStyle = MARK_COLOR[m.kind]; ctx.beginPath(); ctx.arc(x((m.t0 + m.t1) / 2), 4, 2, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = 'rgba(94,107,58,0.06)'; ctx.strokeStyle = 'rgba(94,107,58,0.35)'; roundRect(ctx, x(v.t0), 1, Math.max(6, x(v.t1) - x(v.t0)), mh - 2, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(104,118,79,0.06)'; ctx.strokeStyle = 'rgba(104,118,79,0.35)'; roundRect(ctx, x(v.t0), 1, Math.max(6, x(v.t1) - x(v.t0)), mh - 2, 6); ctx.fill(); ctx.stroke();
   const { ref } = P.getPlayheads(); if (ref != null) { ctx.fillStyle = 'rgba(47,50,41,0.75)'; ctx.fillRect(x(ref), 2, 1, mh - 4); }
 }

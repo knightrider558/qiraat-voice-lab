@@ -32,6 +32,7 @@ await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 60000 }); ok
 await page.fill('[data-testid=reciter-name]', 'Test Reciter'); await page.waitForTimeout(700);
 await page.screenshot({ path: `${SHOTS}/r2-studio-intro.png` });
 await page.click('button:has-text("Start training")');
+ok('Guided practice is the default view, with a plain-language guide line', (await page.getAttribute('[data-testid=level-guided]', 'aria-checked')) === 'true' && /olive line is the reciter/i.test(await page.locator('[data-testid=guide-line]').innerText()));
 await page.click('[data-testid=play-ref]'); await page.waitForTimeout(3500); await page.screenshot({ path: `${SHOTS}/r3-playing.png` }); await page.click('[data-testid=play-ref]');
 
 // speed: chips set the playback rate, and the playhead moves at that rate
@@ -53,12 +54,43 @@ ok('Sharp note reported as "pitch was higher"', /pitch was higher/i.test(sum), s
   ok('No false "unstable vowel" from the wrong note', !/vowel was unstable|vowels were unstable/i.test(sum));
   ok('Headline does not claim a perfect match when a deviation exists', !/throughout/.test(sum));
 await page.locator('.sum-lines li:has-text("higher") .time-chip').first().click(); await page.waitForSelector('[data-testid=insight-card]');
-const card = await page.locator('[data-testid=insight-card]').innerText(); ok('Marker card explains what happened, reference vs you, improvement and exercise', /at \d\d:\d\d/i.test(card) && /Reciter/i.test(card) && /Improve/i.test(card) && /Practise/i.test(card), card.split('\n').slice(0, 2).join(' | '));
+const card = await page.locator('[data-testid=insight-card]').innerText(); ok('Marker card says what, where, reciter vs you, why it may matter, what to do next and an exercise', /at \d\d:\d\d/i.test(card) && /Reciter/i.test(card) && /Why it may matter/i.test(card) && /What to do next/i.test(card) && /Practise/i.test(card), card.split('\n').slice(0, 2).join(' | '));
 await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/r6-insight.png` });
 await page.click('[data-testid=insight-card] button:has-text("Both")'); await page.waitForTimeout(1500);
 await page.click('[data-testid=insight-card] .x');
-await page.click('.dock button:has-text("Explore details")'); await page.waitForSelector('.sheet:has-text("Contour correlation")'); await page.screenshot({ path: `${SHOTS}/r7-details.png` });
-await page.click('.sheet button:has-text("This voice")'); await page.waitForSelector('.sheet:has-text("Fundamental frequency")'); ok('Advanced analysis available behind "Explore details"', true);
+
+// comparison mode: melody shape (relative) by default, actual pitch (absolute) on request, never mixed silently
+const modeRel = await page.locator('[data-testid=compare-mode]').innerText();
+await page.click('[data-testid=mode-absolute]'); await page.waitForTimeout(400); const modeAbs = await page.locator('[data-testid=compare-mode]').innerText();
+ok('Review states which comparison it uses and switches between melody shape and actual pitch', /melody shape/i.test(modeRel) && /actual pitch/i.test(modeAbs) && !/melody shape:/i.test(modeAbs));
+await page.click('[data-testid=mode-relative]'); await page.waitForTimeout(300);
+
+// phrase practice: the tip's "Practise this section" opens the phrase panel with its verdict, navigation and actions
+await page.click('.acard button:has-text("Practise this section")'); await page.waitForSelector('[data-testid=phrase-panel]');
+const t1 = await page.locator('[data-testid=phrase-title]').innerText(); const verdict1 = await page.locator('[data-testid=phrase-verdict]').innerText();
+await page.click('[data-testid=phrase-next]'); const t2 = await page.locator('[data-testid=phrase-title]').innerText();
+ok('Phrase panel: phrase verdict with alignment confidence, and next / previous phrase', /Phrase \d+ of \d+/.test(t1) && /Alignment confidence|Not judged|Left out|Not enough/i.test(verdict1) && t2 !== t1, `${t1} → ${t2} · ${verdict1.split('\n')[0]}`);
+await page.click('[data-testid=phrase-prev]');
+await page.screenshot({ path: `${SHOTS}/r6b-phrase-panel.png` });
+await page.click('[data-testid=exclude-phrase]'); await page.waitForTimeout(400); const leftOut = await page.locator('[data-testid=phrase-verdict]').innerText();
+await page.click('[data-testid=exclude-phrase]'); await page.waitForTimeout(400); const back = await page.locator('[data-testid=phrase-verdict]').innerText();
+ok('A phrase can be left out of the comparison (manual correction) and included again', /Left out of this comparison/i.test(leftOut) && !/Left out of this comparison/i.test(back));
+await page.click('[data-testid=bookmark]'); await page.click('[data-testid=phrase-close]'); await page.waitForSelector('[data-testid=difficult-list]');
+ok('Mark as difficult: the passage is listed under the record button', /Marked difficult/.test(await page.locator('[data-testid=difficult-list]').innerText()));
+await page.click('[data-testid=difficult-list] .time-chip'); await page.waitForSelector('[data-testid=phrase-panel]'); await page.click('[data-testid=bookmark]'); await page.click('[data-testid=phrase-close]');
+
+
+// progress: the takes sheet says what the takes support (nothing invented after a single take)
+await page.click('.dock [data-testid=your-takes]'); await page.waitForSelector('[data-testid=progress-notes]');
+ok('Progress section only describes what the takes show', /appear once you have three measured attempts/i.test(await page.locator('[data-testid=progress-notes]').innerText()));
+await page.click('.sheet-head button:has-text("Close")');
+await page.click('.dock button:has-text("Explore details")'); await page.waitForSelector('.sheet:has-text("Melody shape match")'); await page.screenshot({ path: `${SHOTS}/r7-details.png` });
+await page.click('.sheet button:has-text("This voice")'); await page.waitForSelector('.sheet:has-text("Fundamental frequency")'); ok('Explore details: Hz, pitch confidence with voiced / unvoiced regions, spectrogram', await page.locator('.sheet:has-text("Pitch confidence")').count() === 1 && await page.locator('.sheet:has-text("Spectrogram")').count() >= 1);
+// the "i" explanations are plain words and stay inside the window (the audio-quality one sits at the right edge)
+await page.locator('.stat:has-text("Audio quality") .info-btn').click(); const pop = page.locator('.info-pop');
+const box = await pop.boundingBox(); const vw = page.viewportSize().width; const qtext = await pop.innerText();
+ok('Info explanations are plain words and stay on screen', box && box.x >= 0 && box.x + box.width <= vw && /recording, not the recitation/.test(qtext) && !/percentile|SNR/i.test(qtext), qtext.slice(0, 80));
+await page.keyboard.press('Escape'); ok('Escape closes the explanation only, not the sheet behind it', await page.locator('.info-pop').count() === 0 && await page.locator('.sheet-head').count() === 1);
 await page.click('.sheet-head button:has-text("Close")');
 
 // MODE A: live feedback (reference plays while recording; stops automatically at the end)
@@ -72,7 +104,8 @@ await page.click('button:has-text("Change voice")'); await page.waitForSelector(
 await page.click('button:has-text("Add a voice")'); await page.setInputFiles('[data-testid=file-input]', `${FIX}/reference-video.mp4`);
 await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 60000 }); ok('Video imported: audio track extracted and visualised', true);
 
-// Show ▾: hide the hover card and the loudness lane; the choice survives a reload
+// Detailed practice shows every layer; Show ▾ then hides the hover card and the loudness lane; the choice survives a reload
+await page.click('[data-testid=level-detailed]'); ok('Detailed practice turns on notes, names, held notes, voice bands, loudness and time at pitch', !/hidden/.test(await page.locator('[data-testid=layers-btn]').innerText()));
 await page.click('[data-testid=layers-btn]'); await page.waitForSelector('[data-testid=layers-menu]');
 await page.uncheck('[data-testid=layer-tooltips]'); await page.uncheck('[data-testid=layer-loudness]'); await page.keyboard.press('Escape');
 const shownLabel = await page.locator('[data-testid=layers-btn]').innerText();

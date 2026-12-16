@@ -11,6 +11,8 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import dns from 'node:dns/promises'; import net from 'node:net';
+import { isPrivateAddress } from './guard.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
@@ -47,10 +49,21 @@ function explain(stderr) {
   return msg ? `The link could not be fetched: ${msg}` : 'The link could not be fetched.';
 }
 
+let downloads = 0; const MAX_DOWNLOADS = 2;
+
 async function media(req, res, target) {
   let url;
+  if ((target || '').length > 2048) return fail(res, 414, 'That link is too long.');
   try { url = new URL(target || ''); } catch { return fail(res, 400, 'That does not look like a web address.'); }
   if (!/^https?:$/.test(url.protocol)) return fail(res, 400, 'Only http(s) links can be fetched.');
+  if (url.username || url.password) return fail(res, 400, 'Links containing a user name or password are not fetched.');
+  // this helper downloads from the public web only: never from this computer or the local network
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  const addrs = net.isIP(host) ? [{ address: host }] : await dns.lookup(host, { all: true }).catch(() => null);
+  if (!addrs || !addrs.length) return fail(res, 502, 'That site could not be found. Check the link and your internet connection.');
+  if (/^localhost$|\.local$|\.internal$/i.test(host) || addrs.some(a => isPrivateAddress(a.address))) return fail(res, 400, 'Links to this computer or to your local network are not fetched.');
+  if (downloads >= MAX_DOWNLOADS) return fail(res, 429, 'Another download is still running. Wait for it to finish, then try again.');
+  downloads++; res.on('close', () => { downloads--; });
 
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'qvl-'));
   const cleanup = () => fsp.rm(dir, { recursive: true, force: true }).catch(() => {});

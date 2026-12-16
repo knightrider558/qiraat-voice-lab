@@ -11,5 +11,5 @@ export function Sparkline({ a, w = 96, h = 30 }: { a: Analysis; w?: number; h?: 
     pts.forEach((v, i) => { if (v == null) { pen = false; return; } const x = (i / Math.max(1, pts.length - 1)) * w, y = h - 3 - ((v - lo) / (hi - lo)) * (h - 6); out += `${pen ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`; pen = true; });
     return out;
   }, [a, w, h]);
-  return <svg className="sparkline" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden><path d={d} fill="none" stroke="url(#spg)" strokeWidth="1.6" strokeLinecap="round" /><defs><linearGradient id="spg"><stop offset="0" stopColor="#8fa286" /><stop offset="1" stopColor="#5e6b3a" /></linearGradient></defs></svg>;
+  return <svg className="sparkline" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden><path d={d} fill="none" stroke="url(#spg)" strokeWidth="1.6" strokeLinecap="round" /><defs><linearGradient id="spg"><stop offset="0" stopColor="#a0ac91" /><stop offset="1" stopColor="#68764f" /></linearGradient></defs></svg>;
 }

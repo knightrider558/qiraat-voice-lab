@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ALL_LAYERS, ChartLayers, LAYER_GROUPS, LayerKey, VOICES_ONLY } from './layers';
 
 /** "Show ▾": a menu of checkboxes for everything the chart draws around the two voice lines. */
-export function LayersMenu({ layers, onChange }: { layers: ChartLayers; onChange: (l: ChartLayers) => void }) {
+export function LayersMenu({ layers, onChange, showCount = true }: { layers: ChartLayers; onChange: (l: ChartLayers) => void; showCount?: boolean }) {
   const [open, setOpen] = useState(false); const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -13,9 +13,9 @@ export function LayersMenu({ layers, onChange }: { layers: ChartLayers; onChange
   }, [open]);
   const hidden = (Object.keys(ALL_LAYERS) as LayerKey[]).filter(k => !layers[k]).length;
   return <div className="layers" ref={box}>
-    <button className={`howto-btn ${open || hidden ? 'on' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" data-testid="layers-btn"
+    <button className={`howto-btn ${open || (showCount && hidden) ? 'on' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" data-testid="layers-btn"
       title="Show or hide the hover details, the current-note highlight, note boxes and the other layers of the chart">
-      Show{hidden ? ` · ${hidden} hidden` : ''} <span aria-hidden="true">▾</span>
+      Show{showCount && hidden ? ` · ${hidden} hidden` : ''} <span aria-hidden="true">▾</span>
     </button>
     {open && <div className="layers-menu" role="group" aria-label="Show on the chart" data-testid="layers-menu">
       {LAYER_GROUPS.map(g => <fieldset key={g.title}>
