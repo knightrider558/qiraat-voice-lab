@@ -15,6 +15,7 @@ What changed in each version of Qiraat Voice Lab, newest first.
 - **Settings, redrawn.** One section at a time (*Look*, *Your voice*, *Practice feedback*, *Storage & backup*, *Check the app*, *About*) with a summary of each in the menu; voice-range presets, Strict ↔ Relaxed sliders with a live preview, ↺ on anything changed, and *Reset all settings*. *Check the app* reads 8 test notes on a tuner-style ruler.
 - **Voice details, in plain words.** A voice picker, where the voice sits on a keyboard strip, and the notes it holds; exact numbers folded away.
 - **Clear high notes** up to 880 Hz are now read at their true pitch.
+- **Your voices, redesigned.** One card per reciter with its pitch picture, the name shown once, length and practice chips and *open now* on the current one; Rename / Export / Delete in a ⋯ menu, *Add the reciter's name* on unnamed voices, and a search once there are more than five.
 - **Safer link helper.** The local helper refuses links to your local network.
 - Cross-browser end-to-end test (Chrome and WebKit), and a Safari Private Browsing fix.
 

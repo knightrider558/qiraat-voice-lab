@@ -43,6 +43,7 @@ export function App() {
   // renames are applied locally at once and persisted shortly after
   const [pending, setPending] = useState<Profile | null>(null);
   useEffect(() => { if (!pending) return; const t = setTimeout(() => { void db.put('profiles', pending).then(reload); }, 500); return () => clearTimeout(t); }, [pending, reload]);
+  const renameVoice = (id: string, name: string) => { const p0 = profiles.find(p => p.id === id); if (!p0) return; const np = { ...p0, name }; setProfiles(ps => ps.map(p => (p.id === id ? np : p))); setPending(np); toast(name ? `Renamed to “${name}”` : 'Name removed'); };
   const rename = (patch: Partial<Profile>) => { if (!ref) return; const np = { ...ref, ...patch }; setProfiles(ps => ps.map(p => (p.id === np.id ? np : p))); setPending(np); };
 
   // legacy detail pages navigate through `go`; translate into the new experience
@@ -93,7 +94,7 @@ export function App() {
           : <Studio key={`${ref.id}-${epoch}`} refProfile={ref} settings={settings} sessions={sessions.filter(s => s.refId === ref.id)} reload={reload}
               onVoices={() => setVoicesOpen(true)} onStartOver={() => setStartOver(true)} onDetails={(tab, sessionId) => setDetails({ tab, sessionId })} intro={intro} onIntroDone={() => setIntro(false)} onRename={rename} onDeleteTake={deleteTake} />}
       </div>
-      {voicesOpen && <VoicesSheet voices={refs} sessions={sessions} current={ref?.id ?? null} onOpen={open} onAdd={() => { setVoicesOpen(false); setImporting(true); }} onExport={exportVoice} onDelete={deleteVoice} onClose={() => setVoicesOpen(false)} />}
+      {voicesOpen && <VoicesSheet voices={refs} sessions={sessions} current={ref?.id ?? null} onOpen={open} onAdd={() => { setVoicesOpen(false); setImporting(true); }} onExport={exportVoice} onDelete={deleteVoice} onRename={renameVoice} onClose={() => setVoicesOpen(false)} />}
       {startOver && ref && <StartOverSheet voiceLabel={`“${profileLabel(ref)}”`} takes={sessions.filter(s => s.refId === ref.id).length} onClearHistory={() => void clearHistory()} onClearAll={() => void clearAll()} onClose={() => setStartOver(false)} />}
       {details && <Sheet title="Explore details" wide onClose={() => setDetails(null)}>
         <div className="tabs-row" role="tablist">{([['voice', 'This voice'], ['comparison', 'Comparison'], ['sessions', 'Practice history'], ['settings', 'Settings']] as [DetailsTab, string][]).map(([k, l]) =>

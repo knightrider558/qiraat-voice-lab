@@ -3,6 +3,7 @@ import type { Profile, Session } from '../../store/db';
 import { db } from '../../store/db';
 import { diskStatus, onDiskStatus } from '../../store/disk';
 import { Sparkline } from './Sparkline';
+import { DotsIcon, PencilIcon, DownloadIcon, TrashIcon } from './icons';
 import { clock } from '../../dsp/insights';
 import { Attempt, progressNotes } from '../../dsp/progress';
 import type { Analysis } from '../../dsp/types';
@@ -67,13 +68,58 @@ export function StartOverSheet({ voiceLabel, takes, onClearHistory, onClearAll, 
   </Sheet>;
 }
 
-export function VoicesSheet({ voices, sessions, current, onOpen, onAdd, onExport, onDelete, onClose }: { voices: Profile[]; sessions: Session[]; current: string | null; onOpen: (id: string) => void; onAdd: () => void; onExport: (p: Profile) => void; onDelete: (p: Profile) => void; onClose: () => void }) {
+const cleanTitle = (t: string) => t.replace(/\s*[[(]\s*\d+\s*k?bps\s*[\])]/gi, '').replace(/_+/g, ' ').trim();
+const looksLikeCode = (t: string) => !/\s/.test(t) && t.length >= 18; // names of downloaded files such as "AQNMxnnmKCyzu…"
+const same = (a: string, b: string) => a.toLowerCase().replace(/\W+/g, '') === b.toLowerCase().replace(/\W+/g, '');
+/** What a voice is called on its card: the reciter's name once, and the recording's title only when it adds something. */
+export function voiceNames(v: Profile): { main: string; sub: string; unnamed: boolean } {
+  const name = v.name.trim(), title = cleanTitle(v.title);
+  if (name) return { main: name, sub: title && !same(title, name) && !looksLikeCode(title) ? title : '', unnamed: false };
+  if (title && !looksLikeCode(title)) return { main: title, sub: '', unnamed: true };
+  return { main: 'Unnamed reciter', sub: '', unnamed: true };
+}
+const ago = (t: number) => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 7 ? `${d} days ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+
+/** Your voices: one tidy card per reciter voice (pitch picture, name, length, practice), with Rename, Export and Delete
+ *  in a small menu, and a quick search once the list grows. */
+export function VoicesSheet({ voices, sessions, current, onOpen, onAdd, onExport, onDelete, onRename, onClose }: { voices: Profile[]; sessions: Session[]; current: string | null; onOpen: (id: string) => void; onAdd: () => void; onExport: (p: Profile) => void; onDelete: (p: Profile) => void; onRename: (id: string, name: string) => void; onClose: () => void }) {
+  const [menu, setMenu] = useState<string | null>(null); const [editing, setEditing] = useState<string | null>(null); const [q, setQ] = useState('');
+  useEffect(() => {
+    if (!menu) return;
+    const down = (e: PointerEvent) => { if (!(e.target as Element).closest?.('.vmenu, .vmenu-btn')) setMenu(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(null); (document.querySelector(`[data-menu-for="${menu}"]`) as HTMLElement | null)?.focus(); } };
+    addEventListener('pointerdown', down); addEventListener('keydown', esc, true);
+    requestAnimationFrame(() => (document.querySelector('.vmenu [role=menuitem]') as HTMLElement | null)?.focus());
+    return () => { removeEventListener('pointerdown', down); removeEventListener('keydown', esc, true); };
+  }, [menu]);
+  const shown = q ? voices.filter(v => `${v.name} ${v.title}`.toLowerCase().includes(q.trim().toLowerCase())) : voices;
   return <Sheet title="Your voices" onClose={onClose}>
-    <button className="add-voice" onClick={onAdd}>＋ Add a voice</button>
-    <ul className="voice-list">{voices.map(v => { const n = sessions.filter(s => s.refId === v.id).length; return <li key={v.id} className={v.id === current ? 'current' : ''}>
-      <button className="vl-main" onClick={() => onOpen(v.id)}><Sparkline a={v.analysis} w={110} h={34} /><span><b>{v.name || 'Unnamed reciter'}</b><small>{v.title} · {clock(v.analysis.source.durationSec)}{n ? ` · ${n} practice${n > 1 ? 's' : ''}` : ''}</small></span></button>
-      <span className="vl-actions"><button className="text-btn" onClick={() => onExport(v)}>Export</button><button className="text-btn danger" onClick={() => onDelete(v)}>Delete</button></span></li>; })}</ul>
-    <LibraryNote />
-    <p className="fine">Export saves a voice's analysis (not the audio) as one file you can import elsewhere.</p>
+    <p className="sheet-sub">{voices.length ? `${voices.length} reciter voice${voices.length === 1 ? '' : 's'}. Tap one to practise with it.` : 'No voices yet.'}</p>
+    <button className="add-voice" onClick={onAdd} data-testid="add-voice"><span className="av-plus" aria-hidden>+</span><span><b>Add a voice</b><small>From an audio or video file</small></span></button>
+    {voices.length > 5 && <input className="voice-search" type="search" placeholder="Find a voice" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a voice" />}
+    <ul className="voice-list">{shown.map(v => {
+      const takes = sessions.filter(s => s.refId === v.id), last = takes.length ? Math.max(...takes.map(s => s.createdAt)) : 0;
+      const { main, sub, unnamed } = voiceNames(v), now = v.id === current;
+      return <li key={v.id} className={`vcard ${now ? 'current' : ''}`}>
+        <button className="vl-main" onClick={() => onOpen(v.id)} title={v.title}>
+          <span className="vthumb"><Sparkline a={v.analysis} w={76} h={36} /></span>
+          <span className="vtext"><b>{main}</b>{sub && <small className="vsub">{sub}</small>}
+            <span className="vmeta"><span>{clock(v.analysis.source.durationSec)}</span><span>{takes.length ? `${takes.length} practice${takes.length > 1 ? 's' : ''} · ${ago(last)}` : 'not practised yet'}</span>{now && <span className="vnow">open now</span>}</span></span>
+        </button>
+        <button className="vmenu-btn" data-menu-for={v.id} onClick={() => setMenu(m => (m === v.id ? null : v.id))} aria-haspopup="menu" aria-expanded={menu === v.id} aria-label={`More for ${main}`} title="Rename, export or delete"><DotsIcon /></button>
+        {unnamed && editing !== v.id && <button className="vname-btn" onClick={() => setEditing(v.id)} data-testid="add-name">+ Add the reciter's name</button>}
+        {menu === v.id && <div className="vmenu" role="menu" aria-label={main}>
+          <button role="menuitem" onClick={() => { setMenu(null); setEditing(v.id); }}><PencilIcon /> {unnamed ? 'Add a name' : 'Rename'}</button>
+          <button role="menuitem" onClick={() => { setMenu(null); onExport(v); }}><DownloadIcon /> Export <small>the analysis, as one file</small></button>
+          <button role="menuitem" className="danger" onClick={() => { setMenu(null); onDelete(v); }}><TrashIcon /> Delete</button>
+        </div>}
+        {editing === v.id && <form className="vrename" onSubmit={e => { e.preventDefault(); const name = String(new FormData(e.currentTarget).get('name') ?? '').trim(); onRename(v.id, name); setEditing(null); }}>
+          <input name="name" autoFocus defaultValue={v.name} placeholder="Reciter's name, e.g. Mishary Alafasy" aria-label="Reciter's name" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setEditing(null); } }} />
+          <button className="btn sm primary">Save</button><button type="button" className="btn sm ghost" onClick={() => setEditing(null)}>Cancel</button>
+        </form>}
+      </li>; })}
+      {q && !shown.length && <li className="vempty">No voice matches “{q}”.</li>}
+    </ul>
+    <div className="sheet-notes"><LibraryNote /><p className="fine">Export saves a voice's analysis (not the audio) as one file you can open in another browser.</p></div>
   </Sheet>;
 }

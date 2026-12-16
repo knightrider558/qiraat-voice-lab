@@ -110,6 +110,14 @@ await page.waitForSelector('[data-testid=analysis]', { timeout: 120000 }); ok('L
 
 // voices sheet + add a video voice
 await page.click('button:has-text("Change voice")'); await page.waitForSelector('.sheet:has-text("Your voices")'); await page.screenshot({ path: `${SHOTS}/r9-voices.png` });
+{ // each voice a tidy card: pitch picture never squeezed, the name once, actions in a menu that Escape closes on its own
+  const thumbs = await page.evaluate(() => [...document.querySelectorAll('.vthumb .sparkline')].map(s => s.getBoundingClientRect().width));
+  const over = await page.evaluate(() => [...document.querySelectorAll('.vcard')].filter(el => el.scrollWidth > el.clientWidth + 1).length);
+  await page.locator('.vcard .vmenu-btn').first().click(); const items = await page.locator('.vmenu [role=menuitem]').allInnerTexts(); await page.keyboard.press('Escape');
+  ok('Your voices: tidy cards with a pitch picture each, Rename / Export / Delete in a menu, Escape closes only the menu',
+    thumbs.length >= 1 && thumbs.every(w => w >= 60) && over === 0 && items.length === 3 && /Export/.test(items.join()) && (await page.locator('.vmenu').count()) === 0 && (await page.locator('.sheet:has-text("Your voices")').count()) === 1,
+    `${thumbs.length} card(s); menu: ${items.map(t => t.split('\n')[0]).join(', ')}`);
+}
 await page.click('button:has-text("Add a voice")'); await page.setInputFiles('[data-testid=file-input]', `${FIX}/reference-video.mp4`);
 await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 60000 }); ok('Video imported: audio track extracted and visualised', true);
 

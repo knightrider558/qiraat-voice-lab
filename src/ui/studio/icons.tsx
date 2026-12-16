@@ -1,8 +1,8 @@
 import React from 'react';
 
 // Small line icons (stroke = currentColor) and the brand mark, in the app's understated style.
-const I = ({ d, size = 16, fill }: { d: string; size?: number; fill?: boolean }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const I = ({ d, size = 16, fill, sw = 1.7 }: { d: string; size?: number; fill?: boolean; sw?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 export const PlayIcon = () => <I d="M7 4.5v15l12.5-7.5z" fill size={14} />;
 export const PauseIcon = () => <I d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill size={14} />;
@@ -23,6 +23,10 @@ export const InfoIcon = () => <I size={18} d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 
 export const CheckIcon = () => <I size={14} d="M5 12.5l4.5 4.5L19 7.5" />;
 export const CrossIcon = () => <I size={14} d="M6.5 6.5l11 11M17.5 6.5l-11 11" />;
 export const UndoIcon = () => <I size={13} d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7" />;
+export const PencilIcon = () => <I size={15} d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />;
+export const DownloadIcon = () => <I size={15} d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />;
+export const TrashIcon = () => <I size={15} d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M9.5 7V4.5h5V7" />;
+export const DotsIcon = () => <I size={18} sw={2.6} d="M5.5 12h.01M12 12h.01M18.5 12h.01" />;
 
 /** Arch with a voice line inside: the app's mark. */
 export function Brand({ tagline = true }: { tagline?: boolean }) {
