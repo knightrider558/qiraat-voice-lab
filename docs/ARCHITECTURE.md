@@ -49,6 +49,7 @@ The redesign touched only the UI. `src/dsp/track.ts` builds display tracks (semi
 - `src/store/db.ts`: IndexedDB access, profiles, sessions, settings; mirrors every change to the library folder and runs the start-up sync. Where IndexedDB refuses Blobs (Safari Private Browsing) the audio's bytes are stored instead
 - `src/store/disk.ts`: client for the library folder API, and its status (on / off / error) for the UI
 - `src/ui/`: App shell, 7 pages, canvas charts, shared components
+- `src/ui/theme.ts`: colour themes. Every colour comes from here: pages through `--t-*` CSS variables on `<html>` (the build writes the default theme into `:root`), canvas charts by reading `T` while drawing (their colour tables rebuild on change). The learner's own colours are darkened just enough to stay readable (text 4.5:1, chart lines 3:1, white on buttons 4.5:1). Gradients and glows apply only to themes marked vivid.
 - `src/report/report.ts`: self-contained HTML reports with embedded charts
 
 ### Library folder

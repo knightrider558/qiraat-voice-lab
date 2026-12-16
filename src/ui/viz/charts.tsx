@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { T as TH, rgba, onTheme } from '../theme';
 import { C, ChartSpec, drawChart, makeScales, PAD, SPEC_LUT, fmtTime, niceTimeStep } from './draw';
 import type { NoteEvent, Peaks, Spectrogram as Spec } from '../../dsp/types';
 
@@ -21,11 +22,12 @@ function useCanvas(height: number, draw: (ctx: CanvasRenderingContext2D, w: numb
     const ro = new ResizeObserver(() => setW(Math.max(200, el.clientWidth))); ro.observe(el); setW(Math.max(200, el.clientWidth));
     return () => ro.disconnect();
   }, []);
+  const [themeV, setThemeV] = useState(0); useEffect(() => onTheme(() => setThemeV(v => v + 1)), []); // repaint in a new theme
   useEffect(() => {
     const el = ref.current; if (!el) return; const dpr = Math.min(2, window.devicePixelRatio || 1);
     el.width = Math.round(w * dpr); el.height = Math.round(height * dpr);
     const ctx = el.getContext('2d')!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(ctx, w, height);
-  }, [w, height, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [w, height, themeV, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ref, width: w };
 }
 
@@ -157,7 +159,7 @@ export function Spectrogram(props: TimeProps & { spec: Spec; maxHz: number; heig
     const yHz = notes ? (hz: number) => PAD.t + ph - (Math.log(Math.max(1, hz) / NOTE_SCALE_LO) / logSpan) * ph : (hz: number) => PAD.t + ph - (hz / topHz) * ph;
     const a4 = props.a4 ?? 440, cHz = (oct: number) => a4 * 2 ** ((12 * (oct + 1) - 69) / 12); // C of each octave
     if (notes) { // a guide line at every C, so harmonics and the pitch line can be read as notes
-      ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(60,52,35,0.4)';
+      ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.strokeStyle = rgba(TH.shadow, 0.4);
       for (let o = 1; o <= 8; o++) { const hz = cHz(o); if (hz < NOTE_SCALE_LO || hz > topHz) continue; const yy = Math.round(yHz(hz)) + 0.5; ctx.beginPath(); ctx.moveTo(PAD.l, yy); ctx.lineTo(PAD.l + pw, yy); ctx.stroke(); }
       ctx.setLineDash([]);
     }
@@ -197,7 +199,7 @@ export function NoteTimeline(props: TimeProps & { notes: NoteEvent[]; color: str
       if (n.end < view.t0 || n.start > view.t1) continue;
       const x0 = x(n.start), x1 = x(n.end), yy = y(n.midi), bh = Math.max(8, ph / (hi - lo) * 0.9);
       ctx.fillStyle = props.color; ctx.globalAlpha = 0.25 + 0.6 * n.conf; ctx.fillRect(x0, yy - bh / 2, Math.max(2, x1 - x0), bh); ctx.globalAlpha = 1;
-      if (x1 - x0 > 26) { ctx.fillStyle = '#fbf9f4'; ctx.textAlign = 'left'; ctx.fillText(`${n.name}${n.octave}`, x0 + 3, yy); }
+      if (x1 - x0 > 26) { ctx.fillStyle = TH.canvas; ctx.textAlign = 'left'; ctx.fillText(`${n.name}${n.octave}`, x0 + 3, yy); }
       hits.current.push({ x0, x1, y0: yy - bh / 2, y1: yy + bh / 2, n });
     }
     for (const p of props.playheads ?? []) { if (p.t < view.t0 || p.t > view.t1) continue; ctx.strokeStyle = p.color; ctx.beginPath(); ctx.moveTo(x(p.t), PAD.t); ctx.lineTo(x(p.t), PAD.t + ph); ctx.stroke(); }

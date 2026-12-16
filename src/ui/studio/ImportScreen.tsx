@@ -37,7 +37,7 @@ export function ImportScreen({ settings, voices, onImported, onOpen, onCancel }:
     <div className="import">
       {onCancel && <button className="ghost-link back" onClick={onCancel}>← Back to studio</button>}
       <Brand />
-      <h1 className="display">Choose a voice to learn from.</h1>
+      <h1 className="display">Choose a <em className="hl">voice</em> to learn from.</h1>
       <p className="lede">Bring a recitation you admire. We'll visualize its vocal journey.</p>
 
       {busy ? (
@@ -52,7 +52,7 @@ export function ImportScreen({ settings, voices, onImported, onOpen, onCancel }:
           <div className={`dropzone ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={e => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files?.[0]; if (f) void analyse(f); }}
             onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && fileRef.current?.click()}>
-            <div className="dz-icon" aria-hidden><svg viewBox="0 0 48 24" width="56"><path d="M2 12 Q8 2 14 12 T26 12 T38 12 T46 12" fill="none" stroke="#68764f" strokeWidth="2" strokeLinecap="round" /></svg></div>
+            <div className="dz-icon" aria-hidden><svg viewBox="0 0 48 24" width="64"><defs><linearGradient id="dz-wave" x1="0" x2="1"><stop offset="0" style={{ stopColor: 'var(--t-ref)' }} /><stop offset=".55" style={{ stopColor: 'var(--t-wave-end)' }} /><stop offset="1" style={{ stopColor: 'var(--t-user)' }} /></linearGradient></defs><path className="only-vivid" d="M2 12 Q8 2 14 12 T26 12 T38 12 T46 12" fill="none" stroke="url(#dz-wave)" strokeWidth="2" strokeLinecap="round" /><path className="not-vivid" d="M2 12 Q8 2 14 12 T26 12 T38 12 T46 12" fill="none" stroke="var(--t-ref)" strokeWidth="2" strokeLinecap="round" /></svg></div>
             <div className="dz-main">Drop an audio or video recording</div>
             <div className="dz-sub">or <u>choose a file</u> · MP3, WAV, M4A, AAC, OGG, MP4, WebM</div>
             <input ref={fileRef} type="file" hidden accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.m4v,.mov,.webm" data-testid="file-input" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void analyse(f); }} />

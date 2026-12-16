@@ -12,12 +12,17 @@ const virtual = { name: 'virtual', setup(b) {
 } };
 const app = await build({ ...common, entryPoints: ['src/main.tsx'], format: 'iife', jsx: 'automatic', plugins: [virtual], define: { 'process.env.NODE_ENV': '"production"' } });
 const js = app.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const css = fs.readFileSync('src/styles.css', 'utf8');
+// the default theme's colours as CSS variables, so the page is right before any script runs (src/ui/theme.ts is the source)
+const themeMod = (await build({ ...common, minify: false, entryPoints: ['src/ui/theme.ts'], format: 'esm', platform: 'neutral' })).outputFiles[0].text;
+const theme = await import('data:text/javascript;base64,' + Buffer.from(themeMod).toString('base64'));
+const def = theme.THEMES[theme.DEFAULT_THEME].t;
+const rootVars = `:root{${Object.entries(theme.cssVars(def)).map(([k, v]) => `${k}:${v}`).join(';')}}\n`;
+const css = rootVars + fs.readFileSync('src/styles.css', 'utf8');
 const icon = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync('public/icon.svg', 'utf8'));
 const version = Date.now().toString(36);
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qiraat Voice Lab</title><meta name="description" content="Offline-first voice analysis and recitation training studio. All processing happens on your device.">
-<meta name="theme-color" content="#f7f5ef"><link rel="icon" href="${icon}"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="${def.bg}"><link rel="icon" href="${icon}"><link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; img-src 'self' blob: data:; connect-src 'self' blob: data: https: http:">
 <style>${css}</style></head><body><div id="root"></div><noscript>Qiraat Voice Lab needs JavaScript.</noscript><script>${js}</script></body></html>`;
 fs.writeFileSync(path.join(out, 'index.html'), html);

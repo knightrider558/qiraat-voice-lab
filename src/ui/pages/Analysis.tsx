@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { T as TH, rgba } from '../theme';
 import { useApp, usePlayer, Stat, Empty, ChartToolbar, fmt, downloadBlob, safeName, profileLabel, Progress } from '../components/common';
 import { TimeChart, Waveform, Spectrogram, NoteTimeline, Bars, View, Tool } from '../viz/charts';
 import { C, fmtTime } from '../viz/draw';
@@ -69,7 +70,7 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
   // stretches with no pitch kept: silence, breaths, unvoiced consonants and anything too aperiodic to measure
   const unvoiced = useMemo(() => {
     const out: { t0: number; t1: number; color: string }[] = []; const f = a.frames.f0, hop = a.frames.hopSec; let st = -1;
-    for (let i = 0; i <= f.length; i++) { const un = i < f.length && !Number.isFinite(f[i]); if (un && st < 0) st = i; else if (!un && st >= 0) { out.push({ t0: st * hop, t1: i * hop, color: 'rgba(120,112,90,0.18)' }); st = -1; } }
+    for (let i = 0; i <= f.length; i++) { const un = i < f.length && !Number.isFinite(f[i]); if (un && st < 0) st = i; else if (!un && st >= 0) { out.push({ t0: st * hop, t1: i * hop, color: rgba(TH.neutral, 0.18) }); st = -1; } }
     return out;
   }, [a]);
   const bands = useMemo(() => {
@@ -78,7 +79,7 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
     const thr = a.quality.noiseFloorDb + 8; let st = -1; const hop = a.frames.hopSec;
     for (let i = 0; i <= a.frames.f0.length; i++) {
       const un = i < a.frames.f0.length && !Number.isFinite(a.frames.f0[i]) && a.frames.rmsDb[i] > thr;
-      if (un && st < 0) st = i; else if (!un && st >= 0) { if (i - st >= 3) b.push({ t0: st * hop, t1: i * hop, color: 'rgba(120,112,90,0.08)' }); st = -1; }
+      if (un && st < 0) st = i; else if (!un && st >= 0) { if (i - st >= 3) b.push({ t0: st * hop, t1: i * hop, color: rgba(TH.neutral, 0.08) }); st = -1; }
     }
     return b;
   }, [a]);
@@ -127,18 +128,18 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
         {!blob && <div className="hint">This profile was imported from JSON, so there is no audio to play. Charts and statistics are still available.</div>}
         <div className="viz-label">Waveform</div>
         <Waveform {...tp} peaks={a.peaks} color={C.ref} label="Reference" playheads={playheads} />
-        <div className="viz-label">Pitch contour (F0, Hz · log scale) <span className="legend"><i style={{ background: C.sustained, outline: `1px solid ${C.ref}` }} /> sustained <i style={{ background: 'rgba(120,112,90,0.22)' }} /> voiced-but-unpitched / noise <i className="dash" style={{ borderColor: C.warn }} /> high/low region</span></div>
+        <div className="viz-label">Pitch contour (F0, Hz · log scale) <span className="legend"><i style={{ background: C.sustained, outline: `1px solid ${C.ref}` }} /> sustained <i style={{ background: rgba(TH.neutral, 0.22) }} /> voiced-but-unpitched / noise <i className="dash" style={{ borderColor: C.warn }} /> high/low region</span></div>
         <TimeChart {...tp} ariaLabel="Pitch contour" height={260} spec={{ yMode: 'logHz', yRange, noteAxis: true, a4: a.config.a4Hz, yLabel: 'F0 (Hz)', yUnit: ' Hz', bands, playheads,
           series: [{ values: a.frames.f0, t0: 0, hop: a.frames.hopSec, color: C.ref, label: 'F0', width: 1.8 }],
           hLines: [{ y: a.pitch.p85, color: C.warn, label: 'high region (85th pct)' }, { y: a.pitch.p15, color: C.accent, label: 'low region (15th pct)' }] }} />
-        <div className="viz-label">Pitch confidence (1 − YIN aperiodicity) <span className="legend"><i style={{ background: 'rgba(120,112,90,0.18)' }} /> no pitch kept (silence, breath, unvoiced consonants) <i className="dash" style={{ borderColor: C.warn }} /> voicing threshold</span></div>
+        <div className="viz-label">Pitch confidence (1 − YIN aperiodicity) <span className="legend"><i style={{ background: rgba(TH.neutral, 0.18) }} /> no pitch kept (silence, breath, unvoiced consonants) <i className="dash" style={{ borderColor: C.warn }} /> voicing threshold</span></div>
         <TimeChart {...tp} ariaLabel="Pitch confidence and voiced regions" height={110} spec={{ yMode: 'linear', yRange: [0, 1], yLabel: 'confidence', bands: unvoiced, playheads,
           series: [{ values: a.frames.conf, t0: 0, hop: a.frames.hopSec, color: C.ref, label: 'confidence', width: 1.2 }],
           hLines: [{ y: 1 - a.config.maxAperiodicity, color: C.warn, label: 'voicing threshold' }] }} />
         <div className="viz-label">Musical note timeline — click a note to hear it</div>
         {a.notes.length ? <NoteTimeline {...tp} notes={a.notes} color={C.ref} playheads={playheads} onPlayNote={n => player.play(n.start, n.end)} /> : <div className="hint">No stable notes detected. Notes are only assigned to steady, clearly pitched segments.</div>}
         <div className="viz-label">Spectrogram{noteScale ? ' (note scale: a dotted line at every C; low notes look soft because the frequency bins there are wider than a semitone)' : ''}</div>
-        {a.spectrogram ? <Spectrogram {...tp} spec={a.spectrogram} maxHz={maxHz} noteScale={noteScale} a4={a.config.a4Hz} label="Reference" playheads={playheads} overlayF0={overlay ? { values: a.frames.f0, hop: a.frames.hopSec, color: 'rgba(184,121,96,0.95)' } : undefined} /> : <div className="hint">Spectrogram not stored in imported JSON profiles.</div>}
+        {a.spectrogram ? <Spectrogram {...tp} spec={a.spectrogram} maxHz={maxHz} noteScale={noteScale} a4={a.config.a4Hz} label="Reference" playheads={playheads} overlayF0={overlay ? { values: a.frames.f0, hop: a.frames.hopSec, color: rgba(TH.user, 0.95) } : undefined} /> : <div className="hint">Spectrogram not stored in imported JSON profiles.</div>}
         <div className="viz-label">Energy contour (RMS, dBFS)</div>
         <TimeChart {...tp} ariaLabel="Energy contour" height={120} spec={{ yMode: 'linear', yRange: [Math.max(-90, a.quality.noiseFloorDb - 6), Math.min(0, a.quality.speechLevelDb + 8)], yLabel: 'dBFS', yUnit: ' dB', playheads, series: [{ values: a.frames.rmsDb, t0: 0, hop: a.frames.hopSec, color: C.accent, label: 'Level', width: 1.2 }] }} />
       </section>

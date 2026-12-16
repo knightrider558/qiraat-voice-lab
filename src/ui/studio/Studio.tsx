@@ -402,8 +402,9 @@ function Ring({ pct }: { pct: number | null }) {
   const r = 50, c = 2 * Math.PI * r; const f = pct == null ? 0 : Math.max(0, Math.min(100, pct)) / 100;
   return (
     <div className="ring" role="img" aria-label={pct == null ? 'Match not scored' : `Overall match ${pct} percent`}>
-      <svg viewBox="0 0 118 118" width="118" height="118"><circle cx="59" cy="59" r={r} fill="none" stroke="var(--stone-2)" strokeWidth="7" />
-        <circle cx="59" cy="59" r={r} fill="none" stroke="var(--olive)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${c * f} ${c}`} transform="rotate(-90 59 59)" style={{ transition: 'stroke-dasharray .8s ease' }} /></svg>
+      <svg viewBox="0 0 118 118" width="118" height="118"><defs><linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: 'var(--t-ref)' }} /><stop offset="1" style={{ stopColor: 'var(--t-ring-end)' }} /></linearGradient></defs>
+        <circle cx="59" cy="59" r={r} fill="none" stroke="var(--t-sel-soft)" strokeWidth="7" />
+        <circle cx="59" cy="59" r={r} fill="none" stroke="url(#ring-g)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${c * f} ${c}`} transform="rotate(-90 59 59)" style={{ transition: 'stroke-dasharray .8s ease' }} /></svg>
       <b><span>{pct == null ? '–' : <>{pct}<small>%</small></>}</span></b>
     </div>
   );

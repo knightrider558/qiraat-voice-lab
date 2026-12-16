@@ -19,8 +19,10 @@ export function Brand({ tagline = true }: { tagline?: boolean }) {
   return (
     <div className="brandmark" aria-label="Qiraat Voice Lab">
       <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden>
-        <path d="M10 34V19a10 10 0 0 1 20 0v15" fill="none" stroke="#68764f" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M13.5 25 Q16 21 18.5 25 T23.5 25 T27 25" fill="none" stroke="#b87960" strokeWidth="1.8" strokeLinecap="round" />
+        <defs><linearGradient id="bm-wave" x1="0" x2="1"><stop offset="0" style={{ stopColor: 'var(--t-user)' }} /><stop offset="1" style={{ stopColor: 'var(--t-wave-end)' }} /></linearGradient></defs>
+        <circle className="only-vivid" cx="29.5" cy="10" r="3.2" fill="var(--t-sel)" />
+        <path d="M10 34V19a10 10 0 0 1 20 0v15" fill="none" stroke="var(--t-ref)" strokeWidth="2" strokeLinecap="round" />
+        <path d="M13.5 25 Q16 21 18.5 25 T23.5 25 T27 25" fill="none" stroke="url(#bm-wave)" strokeWidth="2" strokeLinecap="round" />
       </svg>
       <span><b>Qiraat Voice Lab</b>{tagline && <small>Listen · Learn · Improve</small>}</span>
     </div>

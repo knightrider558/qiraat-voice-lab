@@ -112,6 +112,20 @@ const shownLabel = await page.locator('[data-testid=layers-btn]').innerText();
 await page.reload(); await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 }); await page.click('[data-testid=layers-btn]');
 ok('Show menu hides chart layers and remembers the choice', /2 hidden/.test(shownLabel) && !(await page.isChecked('[data-testid=layer-tooltips]')) && !(await page.isChecked('[data-testid=layer-loudness]')) && await page.isChecked('[data-testid=layer-notes]'), shownLabel.trim());
 await page.click('button:has-text("Show all")'); await page.keyboard.press('Escape');
+// colours: Natural is the default; another theme and your own colour apply at once, are remembered, and reset to default
+const cssVar = n => page.evaluate(k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), n);
+const natural = await cssVar('--t-user');
+await page.click('[aria-label=Settings]'); await page.waitForSelector('[data-testid=theme-settings]');
+await page.click('[data-testid=theme-bright]'); const bright = await cssVar('--t-user'); const vivid = await page.evaluate(() => document.documentElement.hasAttribute('data-vivid'));
+await page.locator('[data-testid=pick-ref]').evaluate(el => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, '#7a3fb0'); el.dispatchEvent(new Event('input', { bubbles: true })); });
+const picked = await cssVar('--t-ref');
+await page.screenshot({ path: `${SHOTS}/r9b-colours.png` });
+await page.reload(); await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 }); const kept = await cssVar('--t-ref');
+await page.click('[aria-label=Settings]'); await page.waitForSelector('[data-testid=theme-settings]'); await page.click('[data-testid=theme-reset]'); const reset = await cssVar('--t-user');
+ok('Colours: Natural by default; Bright and your own colour apply at once, are remembered, and Reset returns to the default',
+  natural === '#b87960' && bright === '#e65747' && vivid && picked === '#7a3fb0' && kept === '#7a3fb0' && reset === '#b87960' && (await page.locator('[data-testid=theme-natural][aria-checked=true]').count()) === 1,
+  `${natural} → ${bright} · picked ${picked} · after reload ${kept} · reset ${reset}`);
+await page.click('.sheet-head button:has-text("Close")');
 // offline reload keeps the studio
 await ctx.setOffline(true); await page.reload(); await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 }); ok('Studio reopens offline with the last voice', true);
 await page.click('button:has-text("Change voice")'); await page.click('button:has-text("Add a voice")');

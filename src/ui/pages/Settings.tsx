@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, db, Profile, Session } from '../../store/db';
 import { analyzeInWorker } from '../../audio/audio';
 import { DEFAULT_CONFIG } from '../../dsp/types';
 import { toJSONSafe, fromJSONSafe } from '../../dsp/serialize';
+import { ThemeSettings } from './ThemeSettings';
 
 export function SettingsPage() {
   const { settings, setSettings, reload, toast, profiles, sessions } = useApp(); const s = settings;
@@ -38,6 +39,7 @@ export function SettingsPage() {
     <div className="page">
       <header className="page-head"><div><h1>Settings</h1><p className="sub">All settings are stored only in this browser.</p></div></header>
       <div className="grid two">
+        <ThemeSettings />
         <section className="card form"><h2>Analysis parameters</h2>
           <p className="muted small">Changes apply to new imports and to “Re-analyse”. Every profile keeps the exact parameters it was analysed with.</p>
           <label>Lowest expected pitch (Hz){num('fminHz', 40, 200)}</label>

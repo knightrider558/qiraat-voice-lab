@@ -11,6 +11,7 @@ What changed in each version of Qiraat Voice Lab, newest first.
 - **Progress** that only claims what your takes support: a trend appears after three measured attempts at the same phrase.
 - **Recording assistant.** A five-second microphone check, plus warnings for no sound, low level, clipping, noise or interruptions.
 - **Import checks.** Clear messages for files that aren't audio or video, are empty, too large, too short, too long or silent.
+- **Colour themes.** Settings → Colours offers *Natural* (the default), *Bright* and *Ocean*, plus your own colours for the reciter, you, the highlight and the buttons. Text shades are worked out so everything stays readable, and the reciter / you colours were checked for colour-blind readers.
 - **Safer link helper.** The local helper refuses links to your local network.
 - Cross-browser end-to-end test (Chrome and WebKit), and a Safari Private Browsing fix.
 

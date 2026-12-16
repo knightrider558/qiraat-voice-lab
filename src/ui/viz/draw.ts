@@ -1,11 +1,16 @@
+import { T, rgba, onTheme } from '../theme';
 // Pure canvas drawing used by interactive charts and by exported reports.
 import { describeHz } from '../../dsp/notes';
 
-export const C = {
-  bg: '#fbf9f4', grid: '#ece6db', axis: '#d9d0c1', text: '#3a3d33', muted: '#8a877a',
-  ref: '#68764f', user: '#b87960', accent: '#8c7a55', good: '#5f8455', warn: '#b5573f', head: '#34372f',
-  devHi: 'rgba(184,121,96,0.18)', devLo: 'rgba(110,125,150,0.20)', sel: 'rgba(104,118,79,0.10)', sustained: 'rgba(104,118,79,0.07)',
-};
+/** Chart colours, rebuilt from the live theme whenever it changes. */
+export const C = {} as Record<'bg' | 'grid' | 'axis' | 'text' | 'muted' | 'ref' | 'user' | 'accent' | 'good' | 'warn' | 'head' | 'devHi' | 'devLo' | 'sel' | 'sustained', string>;
+function buildC() {
+  Object.assign(C, {
+    bg: T.canvas, grid: T.grid, axis: T.line2, text: T.ink, muted: T.muted, ref: T.ref, user: T.user, accent: T.accent, good: T.goodLine, warn: T.warnLine, head: T.ink,
+    devHi: rgba(T.user, 0.18), devLo: rgba(T.lo, 0.2), sel: rgba(T.sel, Math.min(0.5, T.selA1 * 0.8)), sustained: rgba(T.ref, 0.07),
+  });
+}
+buildC(); onTheme(buildC);
 
 export interface Series {
   values: ArrayLike<number>; t0?: number; hop?: number; times?: ArrayLike<number>;
@@ -82,12 +87,12 @@ export function drawChart(ctx: CanvasRenderingContext2D, w: number, h: number, s
   ctx.strokeStyle = C.axis; ctx.strokeRect(PAD.l + 0.5, PAD.t + 0.5, pw, ph);
   // hover readout
   if (spec.hover != null && spec.hover >= t0 && spec.hover <= t1) {
-    const xx = x(spec.hover); ctx.strokeStyle = 'rgba(47,50,41,0.28)'; ctx.beginPath(); ctx.moveTo(xx, PAD.t); ctx.lineTo(xx, PAD.t + ph); ctx.stroke();
+    const xx = x(spec.hover); ctx.strokeStyle = rgba(T.ink, 0.28); ctx.beginPath(); ctx.moveTo(xx, PAD.t); ctx.lineTo(xx, PAD.t + ph); ctx.stroke();
     const lines = [fmtTime(spec.hover)];
     for (const s of spec.series) { const v = valueAt(s, spec.hover); if (Number.isFinite(v)) lines.push(`${s.label}: ${fmtNum(v)}${spec.yUnit ?? ''}${spec.noteAxis ? ' ' + noteTag(v, spec.a4) : ''}`); }
     const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 12, bh = lines.length * 14 + 6;
     let bx = xx + 8; if (bx + bw > PAD.l + pw) bx = xx - bw - 8;
-    ctx.fillStyle = 'rgba(251,249,244,0.97)'; ctx.strokeStyle = C.axis; ctx.fillRect(bx, PAD.t + 4, bw, bh); ctx.strokeRect(bx + 0.5, PAD.t + 4.5, bw, bh);
+    ctx.fillStyle = rgba(T.canvas, 0.97); ctx.strokeStyle = C.axis; ctx.fillRect(bx, PAD.t + 4, bw, bh); ctx.strokeRect(bx + 0.5, PAD.t + 4.5, bw, bh);
     ctx.textAlign = 'left'; lines.forEach((l, i) => { ctx.fillStyle = i === 0 ? C.muted : spec.series.find(s => l.startsWith(s.label))?.color ?? C.text; ctx.fillText(l, bx + 6, PAD.t + 14 + i * 14); });
   }
 }

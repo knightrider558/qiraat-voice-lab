@@ -1,6 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
+import { applyTheme, loadThemeChoice } from './ui/theme';
+
+// the learner's colour theme (Settings → Colours), before the first paint
+applyTheme(loadThemeChoice(), false);
 
 createRoot(document.getElementById('root')!).render(<App />);
 
