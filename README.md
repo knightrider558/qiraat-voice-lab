@@ -9,7 +9,7 @@
 ![Private](https://img.shields.io/badge/your%20voice-stays%20with%20you-b9694a?style=for-the-badge&labelColor=f7f3ec&color=b9694a)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-4a4d41?style=for-the-badge&labelColor=f7f3ec&color=4a4d41)](LICENSE)
 
-**[Get started](#get-started)** &nbsp;·&nbsp; **[What you can do](#what-you-can-do)** &nbsp;·&nbsp; **[Themes](#-make-it-yours)** &nbsp;·&nbsp; **[Technical details](#technical-details)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
+**[Get started](#get-started)** &nbsp;·&nbsp; **[What you can do](#what-you-can-do)** &nbsp;·&nbsp; **[Themes](#-make-it-yours)** &nbsp;·&nbsp; **[Settings](#️-settings-in-plain-words)** &nbsp;·&nbsp; **[Technical details](#technical-details)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 
 </div>
 
@@ -123,31 +123,46 @@ Every recitation is saved, so you can go back, listen again and see how you are 
 
 ## 🎨 Make it yours
 
-Pick the look you like in **Settings → Colours**. Every screen and chart changes straight away, and your choice is remembered.
+Pick the look you like in **Settings → Look**. Every screen and chart changes straight away, and your choice is remembered.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png"><img src="docs/images/themes.png" width="100%" alt="The same chart in the three colour themes: Natural, Bright and Ocean"></picture></p>
 
+<p align="center"><img src="docs/images/colour-settings.png" width="100%" alt="Settings, Look: three ready-made themes, each with a small preview, and your own colours" /></p>
+
+- **Three ready-made themes.** **Natural** (cream, olive and terracotta) is the default. **Bright** is coral, amber, butter and mint. **Ocean** is calm blues with a warm orange for your voice.
+- **Your own colours.** Tap a dot to choose the colour for the reciter, for you, for the highlight and for the buttons. The app works out darker shades for text, so words stay easy to read.
+- **Easy on every eye.** The reciter and "you" colours in every theme were checked for colour-blind readers.
+
+## ⚙️ Settings in plain words
+
+Settings is a calm, one-section-at-a-time page: **Look**, **Your voice**, **Practice feedback**, **Storage & backup**, **Check the app** and **About**. The menu on the left shows a short summary of each one, so you can see your choices at a glance.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-tour-dark.png"><img src="docs/images/settings-tour.png" width="100%" alt="Three settings sections: Your voice, Practice feedback and Check the app"></picture></p>
+
 <table>
 <tr>
-<td width="55%" valign="top">
+<td width="33%" valign="top">
 
-<img src="docs/images/colour-settings.png" alt="The Colours settings: three ready-made themes and your own colours" />
+**🎙️ Your voice**<br/>
+Choose *Everyone*, *Men*, *Women* or *Children*, or slide from deep to high yourself.
 
 </td>
-<td width="45%" valign="top">
+<td width="33%" valign="top">
 
-### Three ready-made themes
-**Natural** (cream, olive and terracotta) is the default. **Bright** is coral, amber, butter and mint. **Ocean** is calm blues with a warm orange for your voice.
+**🎯 Practice feedback**<br/>
+Move a slider from *Strict* to *Relaxed* and a small picture shows straight away what would be marked.
 
-### Or choose your own colours
-Set your own colour for the reciter's line, your line, the highlight and the buttons. The app works out darker shades for text, so everything stays easy to read. *Reset to default* takes you back to Natural.
+</td>
+<td width="33%" valign="top">
 
-### Easy on every eye
-The reciter and "you" colours in every theme were checked for colour-blind readers.
+**✅ Check the app**<br/>
+Plays 8 silent test notes and shows on a tuner-style ruler that each was read spot on.
 
 </td>
 </tr>
 </table>
+
+Everything is in everyday words, with the technical name in brackets. Anything you changed gets a ↺ to put it back, and *Reset all settings* starts fresh.
 
 > [!NOTE]
 > Qiraat Voice Lab compares **melody and timing only**, with one reciter. It cannot check Tajweed, makharij, pronunciation or whether a recitation is correct. Please learn those from a qualified teacher.
@@ -231,7 +246,9 @@ When you stop, your take is aligned by DTW and you get **Your recitation analysi
 - **Progress**: *Your takes* says only what the takes support: a trend appears after three measured attempts at the same phrase, when the change is larger than 25¢; recurring higher / lower patterns and overall changes are only compared across takes of the same passage.
 - **Recording assistant**: a five-second *Check microphone* before recording, and plain warnings while recording when no sound arrives, the level is low, the voice clips, the room is noisy, or the microphone or audio is interrupted. A recording-quality line under the review is kept apart from the recitation result.
 - **Plain explanations**: every ⓘ says what a number means and which way is better, with the technical name last; explanations stay inside the window and close with Escape.
-- **Colours** (Explore details → Settings → Colours): ready-made themes, *Natural* (the default: cream, olive and terracotta), *Bright* (coral, amber, butter and mint) and *Ocean* (calm blues with orange for your voice), plus your own colours for the reciter's line, your line, the highlight and the buttons. Darker shades for text are worked out so everything stays readable. *Reset to default* returns to Natural; the choice is remembered in this browser. The reciter / you colours of every theme were checked for colour-blind readers.
+- **Settings** (Explore details → Settings): a menu that sums up each section (*Look*, *Your voice*, *Practice feedback*, *Storage & backup*, *Check the app*, *About*), one section at a time, in everyday words with the technical name in brackets. Voice-range presets (Everyone, Men, Women, Children) on a deep-to-high slider; Strict ↔ Relaxed sliders with a live picture of what gets marked; a ↺ on anything changed from the default, and *Reset all settings*. *Check the app* reads 8 test notes and shows each on a tuner-style ruler.
+- **Voice details** (Explore details → This voice): a voice picker in the app's style; *How high or low the voice sits* on a keyboard strip (usual range, typical note, high / low voice zones, time on each note); *Notes the voice holds*, one row per note with steadiness and the longest example to play; exact numbers and the technical record folded away.
+- **Colours** (Explore details → Settings → Look): ready-made themes, *Natural* (the default: cream, olive and terracotta), *Bright* (coral, amber, butter and mint) and *Ocean* (calm blues with orange for your voice), plus your own colours for the reciter's line, your line, the highlight and the buttons. Darker shades for text are worked out so everything stays readable. *Reset to default* returns to Natural; the choice is remembered in this browser. The reciter / you colours of every theme were checked for colour-blind readers.
 - **Import checks**: files that are not audio or video, empty, over 1 GB, shorter than half a second, longer than 60 minutes or silent are refused with a clear message.
 
 </details>
@@ -314,7 +331,7 @@ docs/           ARCHITECTURE.md: design, data model, pipeline and limitations
 
 <br/>
 
-- v3 (2026-12-16): 45 unit tests (including colour themes: every theme and any colour you pick stays readable), including alignment confidence at other speeds and registers, melody-shape vs actual-pitch views, an unrelated passage given no feedback, a left-out phrase, a cut-off last phrase, progress statements (none from fewer than three attempts, none from noise), the recording assistant, import checks, phrase breaks without silence, the quality rating of recordings without pauses, and the helper's local-network guard. 32 end-to-end checks in Chrome (one switches theme, picks a colour, reloads and resets), the 13 library-folder checks, and a cross-engine run: Chrome 10/10 and WebKit 9/9 with recording skipped (Playwright's WebKit has no microphone under automation). Firefox was not run: Playwright's Firefox 162 build would not start on this macOS version ("Could not find profile folder"). The cross-engine run found and fixed a Safari bug: in Private Browsing, audio could not be saved, so no recording could be imported.
+- v3 (2026-12-16): 46 unit tests (including clear high notes up to 880 Hz read at their true pitch, not 1/5 … 1/14 of it), colour themes (every theme and any colour you pick stays readable), alignment confidence at other speeds and registers, melody-shape vs actual-pitch views, an unrelated passage given no feedback, a left-out phrase, a cut-off last phrase, progress statements (none from fewer than three attempts, none from noise), the recording assistant, import checks, phrase breaks without silence, the quality rating of recordings without pauses, and the helper's local-network guard. 37 end-to-end checks in Chrome (including theme switch and reset, settings presets and reset, the self-test passing on all 8 notes, the voice picker, and the plain voice page with no stray empty cells), the 13 library-folder checks, and a cross-engine run: Chrome 10/10 and WebKit 9/9 with recording skipped (Playwright's WebKit has no microphone under automation). Firefox was not run: Playwright's Firefox 162 build would not start on this macOS version ("Could not find profile folder"). The cross-engine run found and fixed a Safari bug: in Private Browsing, audio could not be saved, so no recording could be imported.
 
 - v2: 28 unit tests (DSP + insights engine: higher/lower, unstable sustained vowel, abrupt transition, faithful imitation produces only positive markers; no octave jumps when a harmonic or sub-harmonic briefly dominates, a case that fools plain YIN; a quick, light high flick drawn high rather than an octave low, while a real low note stays low; resting pitches found off the semitone grid, e.g. a three-quarter-tone step; fast glides kept while noise, octave jumps and long gaps stay gaps; short islands read at ½ or ⅓ of the surrounding pitch put back, a genuinely low passage left alone; notes found while slides between them are left out, and per-note offsets of a take) and 22 end-to-end checks covering the new flow, both practice modes, the Show menu, link import (and a clear explanation when YouTube links are used without the helper), video import, offline reopening and `file://`, plus 13 checks of the library folder (the recitation and take saved as audio files with their JSON, everything restored in a fresh browser profile, a take reopened and played from the folder, deletion removing its files).
 

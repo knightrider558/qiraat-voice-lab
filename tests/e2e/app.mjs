@@ -85,7 +85,16 @@ await page.click('.dock [data-testid=your-takes]'); await page.waitForSelector('
 ok('Progress section only describes what the takes show', /appear once you have three measured attempts/i.test(await page.locator('[data-testid=progress-notes]').innerText()));
 await page.click('.sheet-head button:has-text("Close")');
 await page.click('.dock button:has-text("Explore details")'); await page.waitForSelector('.sheet:has-text("Melody shape match")'); await page.screenshot({ path: `${SHOTS}/r7-details.png` });
-await page.click('.sheet button:has-text("This voice")'); await page.waitForSelector('.sheet:has-text("Fundamental frequency")'); ok('Explore details: Hz, pitch confidence with voiced / unvoiced regions, spectrogram', await page.locator('.sheet:has-text("Pitch confidence")').count() === 1 && await page.locator('.sheet:has-text("Spectrogram")').count() >= 1);
+await page.click('.sheet button:has-text("This voice")'); await page.waitForSelector('.sheet:has-text("How high or low the voice sits")'); ok('Explore details: Hz, pitch confidence with voiced / unvoiced regions, spectrogram', await page.locator('.sheet:has-text("How sure the pitch reading is")').count() === 1 && await page.locator('.sheet:has-text("Spectrogram")').count() >= 1);
+{ // the voice page in plain words: a voice-height strip, one row per held note with a play button, the technical record folded
+  const rows = await page.locator('.hn-row').count(), folded = await page.locator('details.tech-record:not([open])').count();
+  const visible = await page.locator('.sheet .legacy').evaluate(el => { const c = el.cloneNode(true); c.querySelectorAll('details:not([open])').forEach(d => d.replaceChildren(d.querySelector('summary') ?? '')); return c.textContent; });
+  ok('Voice details in plain words: voice-height strip, held notes with play buttons, technical record folded away', (await page.locator('.prange-plot').count()) === 1 && rows >= 1 && folded === 1 && !/percentile|Fundamental frequency|semitone/i.test(visible), `${rows} note rows; jargon ${/percentile|Fundamental frequency|semitone/i.test(visible) ? 'shown' : 'folded away'}`);
+  const stray = await page.evaluate(() => [...document.querySelectorAll('.sheet .grid')].flatMap(g => [...g.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim())));
+  ok('Voice details: every grid holds only cards (no stray text leaving an empty cell)', stray.length === 0, stray.join(', '));
+  await page.click('[data-testid=voice-picker]'); const listed = await page.locator('[role=listbox] [role=option]').count(); await page.keyboard.press('Escape');
+  ok('Voice picker lists the voices and Escape closes only the list', listed >= 1 && (await page.locator('[role=listbox]').count()) === 0 && (await page.locator('.sheet').count()) === 1, `${listed} voice(s)`);
+}
 // the "i" explanations are plain words and stay inside the window (the audio-quality one sits at the right edge)
 await page.locator('.stat:has-text("Audio quality") .info-btn').click(); const pop = page.locator('.info-pop');
 const box = await pop.boundingBox(); const vw = page.viewportSize().width; const qtext = await pop.innerText();
@@ -125,6 +134,15 @@ await page.click('[aria-label=Settings]'); await page.waitForSelector('[data-tes
 ok('Colours: Natural by default; Bright and your own colour apply at once, are remembered, and Reset returns to the default',
   natural === '#b87960' && bright === '#e65747' && vivid && picked === '#7a3fb0' && kept === '#7a3fb0' && reset === '#b87960' && (await page.locator('[data-testid=theme-natural][aria-checked=true]').count()) === 1,
   `${natural} → ${bright} · picked ${picked} · after reload ${kept} · reset ${reset}`);
+await page.click('.sheet-head button:has-text("Close")');
+// settings: one section at a time, a summary for each in the menu; presets, reset and the self-test
+await page.click('[aria-label=Settings]'); await page.waitForSelector('[data-testid=theme-settings]');
+await page.click('[data-testid=set-voice]'); await page.click('[data-testid=voice-men]'); const menSummary = await page.locator('[data-testid=set-voice]').innerText();
+await page.click('[data-testid=reset-voice]'); const backSummary = await page.locator('[data-testid=set-voice]').innerText();
+ok('Settings menu sums up each section; a voice preset applies and Reset puts it back', /Men/.test(menSummary) && /55–500/.test(menSummary) && /Everyone/.test(backSummary), `${menSummary.replace(/\n/g, ' ')} → ${backSummary.replace(/\n/g, ' ')}`);
+await page.click('[data-testid=set-check]'); await page.click('[data-testid=selftest]'); await page.waitForSelector('[data-testid=selftest-verdict]', { timeout: 90000 });
+const verdict = await page.locator('[data-testid=selftest-verdict]').innerText();
+ok('Check the app: all 8 test notes are read spot on, including the high ones', /All 8 test notes were read spot on/.test(verdict) && (await page.locator('.tune-dot.off').count()) === 0, verdict);
 await page.click('.sheet-head button:has-text("Close")');
 // offline reload keeps the studio
 await ctx.setOffline(true); await page.reload(); await page.waitForSelector('[data-testid=voice-ribbon]', { timeout: 20000 }); ok('Studio reopens offline with the last voice', true);

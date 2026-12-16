@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ChevronIcon, CheckIcon } from '../studio/icons';
 import type { Profile, Session, Settings } from '../../store/db';
 import type { View, Tool } from '../viz/charts';
 import { fmtTime } from '../viz/draw';
@@ -121,4 +122,50 @@ export function ChartToolbar({ tool, setTool, view, setView, duration, selection
 export const fmt = (v: number | null | undefined, d = 0) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d));
 export function downloadBlob(blob: Blob, name: string) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 export const safeName = (s: string) => s.replace(/[^\p{L}\p{N} ._-]+/gu, '').trim().replace(/\s+/g, ' ') || 'export';
-export const profileLabel = (p: Profile) => (p.name ? `${p.name} — ${p.title}` : p.title);
+// "Name — Title", without saying the same thing twice when the two are equal
+export const profileLabel = (p: Profile) => { const n = p.name.trim(), t = p.title.trim(); return n && n.toLowerCase() !== t.toLowerCase() ? `${n} — ${t}` : t || n; };
+
+export interface PickOption { value: string; label: string; sub?: string; group?: string; tone?: 'ref' | 'user' }
+/** A dropdown in the app's own style: the chosen item as a pill (initial, name, one detail line), and a grouped list.
+ *  Arrow keys, Home/End, Enter and typing a letter move through it; Escape closes only the list. */
+export function Picker({ value, options, onChange, label, testid }: { value: string; options: PickOption[]; onChange: (v: string) => void; label: string; testid?: string }) {
+  const [open, setOpen] = useState(false); const [hi, setHi] = useState(0); const id = useId();
+  const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null);
+  const cur = options.find(o => o.value === value) ?? options[0];
+  const close = (focus = true) => { setOpen(false); if (focus) btn.current?.focus(); };
+  useEffect(() => {
+    if (!open) return;
+    setHi(Math.max(0, options.findIndex(o => o.value === value))); list.current?.focus();
+    const down = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) close(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }; // not the sheet behind
+    addEventListener('pointerdown', down); addEventListener('keydown', esc, true);
+    return () => { removeEventListener('pointerdown', down); removeEventListener('keydown', esc, true); };
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) list.current?.querySelector(`[data-i="${hi}"]`)?.scrollIntoView({ block: 'nearest' }); }, [hi, open]);
+  const choose = (i: number) => { onChange(options[i].value); close(); };
+  const onKey = (e: React.KeyboardEvent) => {
+    const last = options.length - 1;
+    if (e.key === 'ArrowDown') setHi(h => Math.min(last, h + 1)); else if (e.key === 'ArrowUp') setHi(h => Math.max(0, h - 1));
+    else if (e.key === 'Home') setHi(0); else if (e.key === 'End') setHi(last);
+    else if (e.key === 'Enter' || e.key === ' ') choose(hi); else if (e.key === 'Tab') { close(false); return; }
+    else if (e.key.length === 1) { const k = options.findIndex((o, i) => i > hi && o.label.toLowerCase().startsWith(e.key.toLowerCase())); const j = k >= 0 ? k : options.findIndex(o => o.label.toLowerCase().startsWith(e.key.toLowerCase())); if (j >= 0) setHi(j); return; }
+    else return;
+    e.preventDefault();
+  };
+  const av = (o: PickOption) => <span className={`picker-av ${o.tone ?? 'ref'}`} aria-hidden>{(o.label.trim()[0] ?? '?').toUpperCase()}</span>;
+  if (!cur) return null;
+  return <div className={`picker ${open ? 'open' : ''}`} ref={wrap}>
+    <button ref={btn} type="button" className="picker-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur.label}`} data-testid={testid}
+      onClick={() => setOpen(o => !o)} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); } }}>
+      {av(cur)}<span className="picker-txt"><b>{cur.label}</b>{cur.sub && <small>{cur.sub}</small>}</span><span className="picker-chev"><ChevronIcon /></span>
+    </button>
+    {open && <ul ref={list} className="picker-menu" role="listbox" tabIndex={-1} aria-label={label} aria-activedescendant={`${id}-${hi}`} onKeyDown={onKey}>
+      {options.map((o, i) => <React.Fragment key={o.value}>
+        {o.group && o.group !== options[i - 1]?.group && <li className="picker-group" role="presentation">{o.group}</li>}
+        <li id={`${id}-${i}`} data-i={i} role="option" aria-selected={o.value === value} className={`${i === hi ? 'hi' : ''} ${o.value === value ? 'on' : ''}`} onPointerEnter={() => setHi(i)} onClick={() => choose(i)}>
+          {av(o)}<span className="picker-txt"><b>{o.label}</b>{o.sub && <small>{o.sub}</small>}</span>{o.value === value && <span className="picker-tick"><CheckIcon /></span>}
+        </li>
+      </React.Fragment>)}
+    </ul>}
+  </div>;
+}

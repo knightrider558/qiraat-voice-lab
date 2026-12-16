@@ -79,9 +79,16 @@ export class Yin {
    */
   candidates(x: ArrayLike<number>, offset = 0, maxAp = 0.6, max = 6): YinResult[] {
     if (!this.cmndf(x, offset)) return [];
-    const cm = this.cm, out: { t: number; ap: number }[] = [];
+    const cm = this.cm; let out: { t: number; ap: number }[] = [];
     for (let t = Math.max(this.tauMin, 1); t < this.tauMax; t++) if (cm[t] <= maxAp && cm[t] < cm[t - 1] && cm[t] <= cm[t + 1]) out.push({ t, ap: cm[t] });
-    if (out.length > max) { out.sort((a, b) => a.ap - b.ap); out.length = max; out.sort((a, b) => a.t - b.t); }
+    if (out.length > max) {
+      // keep the best few, and always classic YIN's own choice: the shortest period that fits under the threshold.
+      // A clear high note fits every multiple of its period almost equally well, so the best few alone can miss it.
+      const first = out.find(c => c.ap <= this.threshold);
+      const top = [...out].sort((a, b) => a.ap - b.ap).slice(0, max);
+      if (first && !top.includes(first)) top[max - 1] = first;
+      out = top.sort((a, b) => a.t - b.t);
+    }
     return out.map(c => ({ f0: this.sampleRate / this.refine(c.t), aperiodicity: Math.min(1, Math.max(0, c.ap)) }));
   }
 }

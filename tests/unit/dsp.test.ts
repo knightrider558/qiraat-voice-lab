@@ -334,3 +334,12 @@ test('recording quality: a recitation with no pauses is rated by how clearly its
   const c = q(addNoise(paused, 40)); assert.equal(c.backgroundMeasured, true); assert.equal(c.rating, 'good');
   const d = q(addNoise(paused, 8)); assert.equal(d.backgroundMeasured, true); assert.equal(d.rating, 'poor', `snr ${d.snrDb}`);
 });
+
+test('clear high notes are not read as 1/5, 1/7 … 1/14 of their pitch (the Settings self-test notes, up to 880 Hz)', () => {
+  // a high voice with few overtones fits every multiple of its period almost equally well; the tracker must keep the shortest
+  const tone = (hz: number, harm: number[]) => { const x = new Float32Array(SR); let ph = 0; for (let i = 0; i < SR; i++) { ph += 2 * Math.PI * hz / SR; let v = 0; harm.forEach((a, k) => v += a * Math.sin((k + 1) * ph)); x[i] = 0.3 * v; } return x; };
+  for (const hz of [82.41, 110, 146.83, 196, 261.63, 349.23, 440, 659.25, 809, 858, 880]) for (const h of [[1], [1, 0.5, 0.3]]) {
+    const got = run(tone(hz, h)).pitch.median;
+    assert.ok(Math.abs(cents(got, hz)) < 8, `${hz} Hz (${h.length} partials) read as ${got.toFixed(1)} Hz`);
+  }
+});

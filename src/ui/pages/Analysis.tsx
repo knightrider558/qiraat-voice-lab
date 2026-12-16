@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { T as TH, rgba } from '../theme';
-import { useApp, usePlayer, Stat, Empty, ChartToolbar, fmt, downloadBlob, safeName, profileLabel, Progress } from '../components/common';
-import { TimeChart, Waveform, Spectrogram, NoteTimeline, Bars, View, Tool } from '../viz/charts';
+import { useApp, usePlayer, Stat, Empty, ChartToolbar, fmt, downloadBlob, safeName, profileLabel, Progress, Picker, PickOption } from '../components/common';
+import { TimeChart, Waveform, Spectrogram, NoteTimeline, View, Tool } from '../viz/charts';
+import { PitchRange, HeldNotes, NoteColumns, TechRecord } from './VoiceCards';
 import { C, fmtTime } from '../viz/draw';
 import { db, Profile } from '../../store/db';
 import { describeHz, NOTE_NAMES } from '../../dsp/notes';
@@ -53,7 +54,7 @@ export function AnalysisPage() {
   useEffect(() => { if (nav.profileId) setId(nav.profileId); }, [nav.profileId]);
   useEffect(() => { if (!id && profiles[0]) setId(profiles[0].id); }, [profiles, id]);
   const p = profiles.find(x => x.id === id);
-  if (!p) return <div className="page"><header className="page-head"><h1>Reference Voice Analysis</h1></header><Empty title="Nothing to analyse yet"><button className="btn primary" onClick={() => go({ page: 'library' })}>Import a recording</button></Empty></div>;
+  if (!p) return <div className="page"><header className="page-head"><h1>Voice details</h1></header><Empty title="Nothing to analyse yet"><button className="btn primary" onClick={() => go({ page: 'library' })}>Import a recording</button></Empty></div>;
   return <ProfileAnalysis key={p.id} p={p} profiles={profiles} setId={setId} />;
 }
 
@@ -85,8 +86,7 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
   }, [a]);
   const playheads = [{ t: player.time, color: C.head }];
   const tp = { view, onView: setView, duration: dur, tool, selection: sel, onSelect: setSel, onSeek: (t: number) => player.seek(t) };
-  const noteDist = useMemo(() => { const c = new Array(12).fill(0); let tot = 0; for (const n of a.notes) { const k = Math.round(n.midi) % 12; const d = n.end - n.start; c[k] += d; tot += d; } return NOTE_NAMES.map((name, i) => ({ label: name, value: tot ? (c[i] / tot) * 100 : 0 })); }, [a]);
-  const hist = a.pitch.histogram; const transcriptLines = p.transcript.split('\n').map(s => s.trim()).filter(Boolean);
+  const transcriptLines = p.transcript.split('\n').map(s => s.trim()).filter(Boolean);
   const med = Number.isFinite(a.pitch.median) ? describeHz(a.pitch.median, a.config.a4Hz) : null;
 
   const reanalyse = async () => {
@@ -95,23 +95,23 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
       setRe({ stage: 'Decoding', fraction: 0, cancel: () => {} });
       const d = await decodeToMono(await blob.arrayBuffer(), cfg.sampleRate);
       const job = analyzeInWorker(d.samples, a.source, cfg, (stage, fraction) => setRe({ stage, fraction, cancel: job.cancel }));
-      const na = await job.promise; await db.put('profiles', { ...p, analysis: na }); await reload(); toast('Re-analysed with current settings', 'good');
+      const na = await job.promise; await db.put('profiles', { ...p, analysis: na }); await reload(); toast('Analysed again with your current settings', 'good');
     } catch (e: any) { if (e?.name !== 'AbortError') toast(`Re-analysis failed: ${e?.message || e}`, 'warn'); } finally { setRe(null); }
   };
   const savePhraseMeta = async (k: 'transcriptMap' | 'sectionNames', idx: number, v: any) => { await db.put('profiles', { ...p, [k]: { ...p[k], [idx]: v } }); await reload(); };
 
   return (
     <div className="page">
-      <header className="page-head"><div><h1>Reference Voice Analysis</h1>
-        <select className="big-select" value={p.id} onChange={e => setId(e.target.value)} aria-label="Profile">{profiles.map(x => <option key={x.id} value={x.id}>{x.kind === 'user' ? '🎙 ' : ''}{profileLabel(x)}</option>)}</select></div>
+      <header className="page-head"><div className="voice-head"><h1>Voice details</h1>
+        <Picker value={p.id} onChange={setId} label="Voice to look at" testid="voice-picker" options={voiceOptions(profiles)} /></div>
         <div className="actions">
           <button className="btn primary" onClick={() => go({ page: 'training', profileId: p.id, section: sel ? { start: sel.t0, end: sel.t1 } : null })} disabled={p.kind !== 'reference'}>Train against {sel ? 'selection' : 'this'}</button>
           <button className="btn" onClick={() => setEditing(true)}>Edit details</button>
           <button className="btn" onClick={() => downloadBlob(new Blob([referenceReportHTML(p)], { type: 'text/html' }), `${safeName(profileLabel(p))} voice profile.html`)}>Export report</button>
-          <button className="btn ghost" onClick={reanalyse} disabled={!blob || !!reanalysing} title="Run the analysis again with the parameters in Settings">Re-analyse</button>
+          <button className="btn ghost" onClick={reanalyse} disabled={!blob || !!reanalysing} title="Run the analysis again using Settings → Your voice">Analyse again</button>
         </div></header>
       {reanalysing && <Progress {...reanalysing} onCancel={reanalysing.cancel} />}
-      {(a.quality.notes.length > 0 || a.confidence.level !== 'high') && <div className={`banner ${a.confidence.level === 'low' ? 'warn' : 'info'}`}><b>Processing confidence: {a.confidence.level}.</b> {[...a.quality.notes, ...a.confidence.reasons].join(' ')}</div>}
+      {(a.quality.notes.length > 0 || a.confidence.level !== 'high') && <div className={`banner ${a.confidence.level === 'low' ? 'warn' : 'info'}`}><b>How sure these readings are: {a.confidence.level}.</b> {[...a.quality.notes, ...a.confidence.reasons].join(' ')}</div>}
 
       <section className="grid stats">
         <Stat label="Typical pitch" value={fmt(a.pitch.median)} unit=" Hz" hint={EXPLAIN.f0} />
@@ -124,54 +124,35 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
 
       <section className="card viz">
         <ChartToolbar tool={tool} setTool={setTool} view={view} setView={setView} duration={dur} selection={sel} setSelection={setSel} player={blob ? player : undefined}
-          extra={<div className="seg"><label className="chk"><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)} /> F0 on spectrogram</label><label className="chk" title="Rows spaced by pitch (like the note axis of the pitch chart) instead of evenly by Hz"><input type="checkbox" checked={noteScale} onChange={e => setNoteScale(e.target.checked)} data-testid="note-scale" /> Note scale</label><select value={maxHz} onChange={e => setMaxHz(+e.target.value)} aria-label="Spectrogram range">{[2000, 4000, 8000].map(v => <option key={v} value={v}>0–{v / 1000} kHz</option>)}</select></div>} />
+          extra={<div className="seg"><label className="chk"><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)} /> Pitch line on the sound picture</label><label className="chk" title="Rows spaced by pitch (like the note axis of the pitch chart) instead of evenly by Hz"><input type="checkbox" checked={noteScale} onChange={e => setNoteScale(e.target.checked)} data-testid="note-scale" /> Note scale</label><select value={maxHz} onChange={e => setMaxHz(+e.target.value)} aria-label="Spectrogram range">{[2000, 4000, 8000].map(v => <option key={v} value={v}>0–{v / 1000} kHz</option>)}</select></div>} />
         {!blob && <div className="hint">This profile was imported from JSON, so there is no audio to play. Charts and statistics are still available.</div>}
-        <div className="viz-label">Waveform</div>
+        <div className="viz-label">Sound wave</div>
         <Waveform {...tp} peaks={a.peaks} color={C.ref} label="Reference" playheads={playheads} />
-        <div className="viz-label">Pitch contour (F0, Hz · log scale) <span className="legend"><i style={{ background: C.sustained, outline: `1px solid ${C.ref}` }} /> sustained <i style={{ background: rgba(TH.neutral, 0.22) }} /> voiced-but-unpitched / noise <i className="dash" style={{ borderColor: C.warn }} /> high/low region</span></div>
-        <TimeChart {...tp} ariaLabel="Pitch contour" height={260} spec={{ yMode: 'logHz', yRange, noteAxis: true, a4: a.config.a4Hz, yLabel: 'F0 (Hz)', yUnit: ' Hz', bands, playheads,
+        <div className="viz-label">Pitch line: how high the voice is <span className="muted">(F0)</span> <span className="legend"><i style={{ background: C.sustained, outline: `1px solid ${C.ref}` }} /> held note <i style={{ background: rgba(TH.neutral, 0.22) }} /> sound without a clear pitch <i className="dash" style={{ borderColor: C.warn }} /> high / low voice lines</span></div>
+        <TimeChart {...tp} ariaLabel="Pitch contour" height={260} spec={{ yMode: 'logHz', yRange, noteAxis: true, a4: a.config.a4Hz, yLabel: 'Hz', yUnit: ' Hz', bands, playheads,
           series: [{ values: a.frames.f0, t0: 0, hop: a.frames.hopSec, color: C.ref, label: 'F0', width: 1.8 }],
-          hLines: [{ y: a.pitch.p85, color: C.warn, label: 'high region (85th pct)' }, { y: a.pitch.p15, color: C.accent, label: 'low region (15th pct)' }] }} />
-        <div className="viz-label">Pitch confidence (1 − YIN aperiodicity) <span className="legend"><i style={{ background: rgba(TH.neutral, 0.18) }} /> no pitch kept (silence, breath, unvoiced consonants) <i className="dash" style={{ borderColor: C.warn }} /> voicing threshold</span></div>
-        <TimeChart {...tp} ariaLabel="Pitch confidence and voiced regions" height={110} spec={{ yMode: 'linear', yRange: [0, 1], yLabel: 'confidence', bands: unvoiced, playheads,
+          hLines: [{ y: a.pitch.p85, color: C.warn, label: 'high voice' }, { y: a.pitch.p15, color: C.accent, label: 'low voice' }] }} />
+        <div className="viz-label">How sure the pitch reading is <span className="muted">(1 − YIN aperiodicity)</span> <span className="legend"><i style={{ background: rgba(TH.neutral, 0.18) }} /> no pitch kept (silence, breath, consonants) <i className="dash" style={{ borderColor: C.warn }} /> needed to count as voice</span></div>
+        <TimeChart {...tp} ariaLabel="Pitch confidence and voiced regions" height={110} spec={{ yMode: 'linear', yRange: [0, 1], yLabel: 'sure', bands: unvoiced, playheads,
           series: [{ values: a.frames.conf, t0: 0, hop: a.frames.hopSec, color: C.ref, label: 'confidence', width: 1.2 }],
-          hLines: [{ y: 1 - a.config.maxAperiodicity, color: C.warn, label: 'voicing threshold' }] }} />
-        <div className="viz-label">Musical note timeline — click a note to hear it</div>
-        {a.notes.length ? <NoteTimeline {...tp} notes={a.notes} color={C.ref} playheads={playheads} onPlayNote={n => player.play(n.start, n.end)} /> : <div className="hint">No stable notes detected. Notes are only assigned to steady, clearly pitched segments.</div>}
-        <div className="viz-label">Spectrogram{noteScale ? ' (note scale: a dotted line at every C; low notes look soft because the frequency bins there are wider than a semitone)' : ''}</div>
+          hLines: [{ y: 1 - a.config.maxAperiodicity, color: C.warn, label: 'needed to count as voice' }] }} />
+        <div className="viz-label">Held notes over time: click one to hear it</div>
+        {a.notes.length ? <NoteTimeline {...tp} notes={a.notes} color={C.ref} playheads={playheads} onPlayNote={n => player.play(n.start, n.end)} /> : <div className="hint">No held notes were found. A note is only named where the voice holds a steady pitch.</div>}
+        <div className="viz-label">Sound picture: brighter means louder at that pitch <span className="muted">(spectrogram)</span>{noteScale ? <span className="muted"> · a dotted line marks every C; low notes look blurry, which is normal</span> : null}</div>
         {a.spectrogram ? <Spectrogram {...tp} spec={a.spectrogram} maxHz={maxHz} noteScale={noteScale} a4={a.config.a4Hz} label="Reference" playheads={playheads} overlayF0={overlay ? { values: a.frames.f0, hop: a.frames.hopSec, color: rgba(TH.user, 0.95) } : undefined} /> : <div className="hint">Spectrogram not stored in imported JSON profiles.</div>}
-        <div className="viz-label">Energy contour (RMS, dBFS)</div>
-        <TimeChart {...tp} ariaLabel="Energy contour" height={120} spec={{ yMode: 'linear', yRange: [Math.max(-90, a.quality.noiseFloorDb - 6), Math.min(0, a.quality.speechLevelDb + 8)], yLabel: 'dBFS', yUnit: ' dB', playheads, series: [{ values: a.frames.rmsDb, t0: 0, hop: a.frames.hopSec, color: C.accent, label: 'Level', width: 1.2 }] }} />
+        <div className="viz-label">Loudness <span className="muted">(RMS level, dBFS)</span></div>
+        <TimeChart {...tp} ariaLabel="Energy contour" height={120} spec={{ yMode: 'linear', yRange: [Math.max(-90, a.quality.noiseFloorDb - 6), Math.min(0, a.quality.speechLevelDb + 8)], yLabel: 'dB', yUnit: ' dB', playheads, series: [{ values: a.frames.rmsDb, t0: 0, hop: a.frames.hopSec, color: C.accent, label: 'Level', width: 1.2 }] }} />
       </section>
 
-      <div className="grid two">
-        <section className="card"><h2>Fundamental frequency</h2>
-          <div className="kv wide">
-            <span>Minimum / maximum</span><b>{fmt(a.pitch.min)} / {fmt(a.pitch.max)} Hz</b>
-            <span>2nd–98th percentile</span><b>{fmt(a.pitch.p2)} – {fmt(a.pitch.p98)} Hz</b>
-            <span>Mean / median</span><b>{fmt(a.pitch.mean)} / {fmt(a.pitch.median)} Hz</b>
-            <span>Full / robust range</span><b>{fmt(a.pitch.rangeSemis, 1)} / {fmt(a.pitch.robustRangeSemis, 1)} semitones</b>
-            <span>Spread (std)</span><b>{fmt(a.pitch.stdSemis, 2)} semitones</b>
-            <span>High / low region thresholds</span><b>≥ {fmt(a.pitch.p85)} Hz / ≤ {fmt(a.pitch.p15)} Hz</b>
-            <span>Voiced analysed frames</span><b>{a.pitch.voicedFrames} ({fmt(a.quality.voicedPct)}%)</b>
-          </div>
-          <h3>Pitch distribution <span className="muted">(time per semitone)</span></h3>
-          <Bars ariaLabel="Pitch distribution histogram" data={hist.counts.map((c, i) => { const d = describeHz(440 * 2 ** ((hist.midiStart + i - 69) / 12)); return { label: d.label, value: (c * a.frames.hopSec) }; })} unit=" s" />
-          <div className="axis-labels"><span>{describeHz(440 * 2 ** ((hist.midiStart - 69) / 12)).label}</span><span>{describeHz(440 * 2 ** ((hist.midiStart + hist.counts.length - 1 - 69) / 12)).label}</span></div>
-        </section>
-        <section className="card"><h2>Musical notes <span className="muted">(analytical reference)</span></h2>
-          <p className="muted small">Western note names are a measuring aid only. They are not a religious judgement or a prescribed target for recitation. Notes are assigned only to steady, confident segments (≥250 ms within ±60 cents).</p>
-          <Bars ariaLabel="Relative note distribution" data={noteDist} color={C.accent} unit="%" />
-          <div className="axis-labels">{NOTE_NAMES.map(n => <span key={n}>{n}</span>)}</div>
-          <div className="table-wrap"><table><thead><tr><th>Start</th><th>Note</th><th>Hz</th><th>Cents</th><th>Dur.</th><th>Steadiness</th><th></th></tr></thead><tbody>
-            {a.notes.slice(0, 60).map((n, i) => <tr key={i}><td>{fmtTime(n.start)}</td><td>{n.name}{n.octave}</td><td>{fmt(n.hz, 1)}</td><td>{n.cents >= 0 ? '+' : ''}{n.cents}</td><td>{fmt(n.end - n.start, 2)} s</td><td>±{fmt(n.stabilityCents)}¢</td><td><button className="btn xs" onClick={() => player.play(n.start, n.end)} disabled={!blob} aria-label={`Play note at ${fmtTime(n.start)}`}>▶</button></td></tr>)}
-          </tbody></table>{a.notes.length > 60 && <div className="muted small">Showing 60 of {a.notes.length} notes.</div>}</div>
-          {a.transitions.length > 0 && <p className="small">Transitions: {a.transitions.length} connected moves, median interval {fmt(median(a.transitions.map(t => Math.abs(t.intervalSemis))), 1)} st, {fmt(a.control.smoothTransitionPct)}% smooth.</p>}
-        </section>
-        <section className="card"><h2>Vocal control</h2>
-          <div className="grid stats compact">
-            <Stat label="Local stability" value={fmt(a.control.stabilityCents)} unit="¢" hint={EXPLAIN.stability} />
-            <Stat label="Held-note variability" value={fmt(a.control.sustainedStdCents)} unit="¢" hint={EXPLAIN.heldVar} />
+      <div className="voice-stack">
+        <section className="card"><h2>How high or low the voice sits</h2><PitchRange a={a} /></section>
+        <section className="card"><h2>Notes the voice holds <span className="muted">(a measuring aid)</span></h2>
+          <p className="muted small">Note names are only a way to describe pitch. They are not a religious judgement or a target for recitation.</p>
+          <HeldNotes a={a} onPlay={(t0, t1) => player.play(t0, t1)} canPlay={!!blob} /></section>
+        <section className="card"><h2>How the voice is controlled</h2>
+          <div className="grid stats compact four">
+            <Stat label="Steadiness" value={fmt(a.control.stabilityCents)} unit="¢" hint={EXPLAIN.stability} />
+            <Stat label="Steadiness on long notes" value={fmt(a.control.sustainedStdCents)} unit="¢" hint={EXPLAIN.heldVar} />
             <Stat label="Tiny wobbles" value={fmt(a.control.jitterCents, 1)} unit="¢" hint={EXPLAIN.jitter} />
             <Stat label="End-of-note change" value={fmt(a.control.endDropCents)} unit="¢" hint={EXPLAIN.endDrop} />
             <Stat label="Smooth transitions" value={fmt(a.control.smoothTransitionPct)} unit="%" hint={EXPLAIN.smooth} />
@@ -180,8 +161,8 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
             <Stat label="Pauses" value={`${a.control.pauseCount}`} unit={` · ${a.control.breathPauseCount} breath-length`} hint={EXPLAIN.pauses} />
           </div>
         </section>
-        <section className="card"><h2>Tone & texture <span className="muted">(measured)</span></h2>
-          <div className="grid stats compact">
+        <section className="card"><h2>Tone of the voice <span className="muted">(measured)</span></h2>
+          <div className="tone-body"><div className="grid stats compact four">
             <Stat label="Tone centre" value={fmt(a.timbre.centroidHz)} unit=" Hz" hint={EXPLAIN.centroid} />
             <Stat label="Tone spread" value={fmt(a.timbre.bandwidthHz)} unit=" Hz" hint={EXPLAIN.bandwidth} />
             <Stat label="Upper tone limit" value={fmt(a.timbre.rolloffHz)} unit=" Hz" hint={EXPLAIN.rolloff} />
@@ -191,45 +172,41 @@ function ProfileAnalysis({ p, profiles, setId }: { p: Profile; profiles: Profile
             <Stat label="Dynamic range" value={fmt(a.timbre.dynamicRangeDb, 1)} unit=" dB" hint={EXPLAIN.dyn} />
             <Stat label="Loudness variation" value={fmt(a.timbre.loudnessStdDb, 1)} unit=" dB" hint={EXPLAIN.loud} />
           </div>
-          <h3>Spectral energy distribution</h3>
-          {a.timbre.bandEnergy.map(b => <div className="hbar" key={b.label}><span>{b.label}</span><div><i style={{ width: `${Math.min(100, b.pct)}%` }} /></div><b>{fmt(b.pct, 1)}%</b></div>)}
+          <div className="tone-energy"><h3>Where the sound's energy sits, low to high <span className="muted">(spectral energy)</span></h3>{a.timbre.bandEnergy.map(b => <div className="hbar" key={b.label}><span>{b.label}</span><div><i style={{ width: `${Math.min(100, b.pct)}%` }} /></div><b>{fmt(b.pct, 1)}%</b></div>)}</div></div>
           <p className="muted small">Words like warmth, richness or softness are subjective impressions and are not measured here. Microphone and room affect these figures strongly, so compare recordings made with the same setup.</p>
         </section>
       </div>
 
-      <section className="card"><h2>Phrases & pauses <span className="muted">({a.phrases.length} phrases)</span></h2>
-        <div className="table-wrap"><table><thead><tr><th>#</th><th>Section name</th><th>Time</th><th>Duration</th><th>Median</th><th>Range</th><th>Level</th>{transcriptLines.length > 0 && <th>Transcript line</th>}<th></th></tr></thead><tbody>
+      <section className="card"><h2>Phrases and pauses <span className="muted">({a.phrases.length} phrases)</span></h2>
+        <div className="table-wrap"><table><thead><tr><th>#</th><th>Your name for it</th><th>When</th><th>Length</th><th>Typical pitch</th><th>Travels</th><th>Loudness</th>{transcriptLines.length > 0 && <th>Transcript line</th>}<th></th></tr></thead><tbody>
           {a.phrases.map((ph, i) => { const d = Number.isFinite(ph.medianHz) ? describeHz(ph.medianHz, a.config.a4Hz) : null; const li = p.transcriptMap[i] ?? (i < transcriptLines.length ? i : -1);
             return <tr key={i}><td>{i + 1}</td><td><input className="inline" defaultValue={p.sectionNames[i] ?? ''} placeholder="—" onBlur={e => e.target.value !== (p.sectionNames[i] ?? '') && savePhraseMeta('sectionNames', i, e.target.value)} aria-label={`Name for phrase ${i + 1}`} /></td>
-              <td>{fmtTime(ph.start)}–{fmtTime(ph.end)}</td><td>{fmt(ph.duration, 2)} s</td><td>{fmt(ph.medianHz)} Hz {d && <span className="muted">{d.label}</span>}</td><td>{fmt(ph.rangeSemis, 1)} st</td><td>{fmt(ph.meanDb)} dB</td>
+              <td>{fmtTime(ph.start)}–{fmtTime(ph.end)}</td><td>{fmt(ph.duration, 2)} s</td><td>{fmt(ph.medianHz)} Hz {d && <span className="muted">{d.label}</span>}</td><td>{fmt(ph.rangeSemis, 1)} steps</td><td>{fmt(ph.meanDb)} dB</td>
               {transcriptLines.length > 0 && <td><select dir="rtl" className="arabic" value={li} onChange={e => savePhraseMeta('transcriptMap', i, +e.target.value)} aria-label={`Transcript line for phrase ${i + 1}`}><option value={-1}>—</option>{transcriptLines.map((l, k) => <option key={k} value={k}>{l.slice(0, 40)}</option>)}</select></td>}
               <td className="nowrap"><button className="btn xs" disabled={!blob} onClick={() => player.play(ph.start, ph.end)} aria-label={`Play phrase ${i + 1}`}>▶</button> <button className="btn xs" onClick={() => { setSel({ t0: ph.start, t1: ph.end }); setView({ t0: Math.max(0, ph.start - 0.3), t1: Math.min(dur, ph.end + 0.3) }); }}>Focus</button> {p.kind === 'reference' && <button className="btn xs" onClick={() => go({ page: 'training', profileId: p.id, section: { start: ph.start, end: ph.end } })}>Train</button>}</td></tr>; })}
         </tbody></table></div>
-        <p className="small">Pauses: {(['short', 'breath', 'section'] as const).map(k => `${a.pauses.filter(x => x.kind === k).length} ${k}`).join(' · ')}; mean {fmt(a.control.pauseMeanSec, 2)} s. Phrase length variation (CV) {fmt(a.control.phraseCv, 2)}.</p>
+        <p className="small muted">Pauses: {a.pauses.filter(x => x.kind === 'short').length} short, {a.pauses.filter(x => x.kind === 'breath').length} breath-length, {a.pauses.filter(x => x.kind === 'section').length} between sections; {fmt(a.control.pauseMeanSec, 2)} s on average. Phrase lengths vary by about {fmt(a.control.phraseCv * 100)}% <span>(CV {fmt(a.control.phraseCv, 2)})</span>.</p>
       </section>
 
-      <div className="grid two">
-        <section className="card"><h2>Pitch-class profile <span className="badge explore">exploratory</span></h2>
-          <p className="muted small">Time spent on each quarter-tone pitch class, independent of octave. It can help a knowledgeable listener discuss scale material. The app does not classify maqam automatically, because that needs musical context and expertise this measurement cannot provide.</p>
-          <Bars ariaLabel="Quarter-tone pitch-class histogram" data={a.pitch.pitchClass24.map((v, i) => ({ label: `${NOTE_NAMES[Math.floor(i / 2)]}${i % 2 ? '+¼' : ''}`, value: v * 100 }))} color={C.accent} unit="%" />
-          <div className="axis-labels">{NOTE_NAMES.map(n => <span key={n}>{n}</span>)}</div>
-          <p className="small">Expert maqam label: <b>{p.maqamLabel || 'not set'}</b> <button className="btn xs ghost" onClick={() => setEditing(true)}>Edit</button></p>
+        <section className="card"><h2>Notes with quarter-tones <span className="badge explore">exploratory</span></h2>
+          <p className="muted small">How much time the voice spends on each note name and on the quarter-tones between them, in any octave. It can help a knowledgeable listener talk about the scale used. The app never names the maqam by itself: that needs musical context and expertise a measurement cannot give.</p>
+          <NoteColumns values={a.pitch.pitchClass24.map(v => v * 100)} labels={a.pitch.pitchClass24.map((_, i) => (i % 2 ? null : NOTE_NAMES[i / 2]))} titles={a.pitch.pitchClass24.map((_, i) => `${NOTE_NAMES[Math.floor(i / 2)]}${i % 2 ? ' + a quarter-tone' : ''}`)} ariaLabel="Share of time on each note name and quarter-tone" tone="ref" />
+          <p className="small">Maqam label from a knowledgeable listener: <b>{p.maqamLabel || 'not set'}</b> <button className="btn xs ghost" onClick={() => setEditing(true)}>Edit</button></p>
         </section>
-        <section className="card"><h2>Processing record</h2>
-          <p className="muted small">Every number on this page can be traced to this file and these settings.</p>
-          <div className="kv wide small">
-            <span>Source file</span><b>{a.source.fileName}</b><span>Type / size</span><b>{a.source.mimeType} · {(a.source.sizeBytes / 1e6).toFixed(2)} MB{a.source.isVideo ? ' · audio extracted from video' : ''}</b>
-            <span>Channels → analysis</span><b>{a.source.channels} → mono @ {a.source.analysisSampleRate} Hz</b><span>Duration</span><b>{fmt(a.source.durationSec, 2)} s</b>
-            <span>Pitch method</span><b>YIN candidates + Viterbi tracking, {a.config.pitchWindowMs} ms window, hop {a.config.hopMs} ms, max aperiodicity {a.config.maxAperiodicity}, {a.config.fminHz}–{a.config.fmaxHz} Hz</b>
-            <span>Post-processing</span><b>short octave-off fragments repaired, 40 ms minimum voiced run, 3-point median; no interpolation across gaps</b>
-            <span>Spectrogram</span><b>STFT, Hann {a.config.specFftSize}, hop {a.config.specHopMs} ms</b><span>Tuning</span><b>A4 = {a.config.a4Hz} Hz</b>
-            <span>Analysed</span><b>{new Date(a.createdAt).toLocaleString()} in {(a.processingMs / 1000).toFixed(1)} s · engine v{a.version}</b>
-          </div>
-        </section>
-      </div>
+      
+      <TechRecord a={a} />
       {editing && <EditProfile p={p} onClose={() => setEditing(false)} onSave={async np => { await db.put('profiles', np); await reload(); setEditing(false); }} categories={Array.from(new Set(profiles.map(x => x.category)))} />}
     </div>
   );
 }
 
-function median(v: number[]) { const s = v.slice().sort((a, b) => a - b); return s.length ? s[s.length >> 1] : NaN; }
+
+const dur = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+/** Reciter voices first, then your takes (newest first), each with one line of detail. */
+function voiceOptions(profiles: Profile[]): PickOption[] {
+  const refs = profiles.filter(x => x.kind === 'reference'), takes = profiles.filter(x => x.kind === 'user').sort((a, b) => b.createdAt - a.createdAt);
+  return [
+    ...refs.map(x => ({ value: x.id, label: profileLabel(x), sub: `Reciter's voice · ${dur(x.analysis.source.durationSec)}`, group: 'Reciter voices', tone: 'ref' as const })),
+    ...takes.map(x => ({ value: x.id, label: profileLabel(x), sub: `Your take · ${new Date(x.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${dur(x.analysis.source.durationSec)}`, group: 'Your takes', tone: 'user' as const })),
+  ];
+}

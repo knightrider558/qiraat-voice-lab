@@ -61,6 +61,11 @@ function toneEnergy(x: Float32Array, c: number, hz: number, sr: number): number 
  * sub-harmonic does not. If they are more than 24 dB below the others, lo is removed. Real low notes keep their odd
  * harmonics far above that, so they are left alone. Returns the remaining readings and the pitches that were removed.
  */
+/** A lower reading can be a false "subharmonic" of a higher one at any whole ratio, not only 1/2, 1/3 or 1/4: a clear
+ *  high note (few overtones) fits 1/5, 1/6 … 1/14 of its pitch just as well. 900 Hz over 60 Hz needs ratios up to 15.
+ *  Returns the whole ratio m (2–16) when `d` semitones is within `tol` of m×, otherwise 0. */
+export function wholeRatio(d: number, tol: number) { const m = Math.round(2 ** (d / 12)); return m >= 2 && m <= 16 && Math.abs(d - 12 * Math.log2(m)) < tol ? m : 0; }
+
 export function dropSubharmonics(x: Float32Array, c: number, cands: YinResult[], sr: number, maxAp: number): { cands: YinResult[]; removed: number[] } {
   if (cands.length < 2) return { cands, removed: [] };
   const gone = new Set<YinResult>(), energy = new Map<number, number>(); // energies by frequency, shared between pairs
@@ -69,7 +74,7 @@ export function dropSubharmonics(x: Float32Array, c: number, cands: YinResult[],
     if (hi.aperiodicity > maxAp) continue;
     for (const lo of cands) {
       if (lo === hi || gone.has(lo) || lo.aperiodicity > hi.aperiodicity + 0.08) continue;
-      const k = [2, 3, 4].find(m => Math.abs(12 * Math.log2(hi.f0 / lo.f0) - 12 * Math.log2(m)) < 0.6); if (!k) continue;
+      const k = wholeRatio(12 * Math.log2(hi.f0 / lo.f0), 0.6); if (!k) continue;
       const base = hi.f0 / k; let inK = 0, outK = 0; // multiples of the lower reading, measured from the (more precise) higher one
       for (let m = 1; m <= 2 * k + 4 && m * base <= Math.min(2500, sr / 2 - 100); m++) { const e = tone(m * base); if (m % k === 0) inK += e; else outK += e; }
       if (inK > 0 && outK < inK * 10 ** -2.4) gone.add(lo);
@@ -132,11 +137,11 @@ export function decodePitch(cands: YinResult[][], maxAp: number, removed?: numbe
     const keep = c.filter(v => v.aperiodicity <= ap[i] + TRACK.margin);
     voiced[i] = 1; pitch[i] = new Float64Array(keep.map(v => st(v.f0))); aps[i] = new Float64Array(keep.map(v => v.aperiodicity));
     // a reading whose own lower octave (or twelfth) the harmonics ruled out
-    sure[i] = new Uint8Array(keep.map(v => (removed?.[i] ?? []).some(r => [2, 3, 4].some(m => Math.abs(st(v.f0) - st(r) - 12 * Math.log2(m)) < 0.7)) ? 1 : 0));
+    sure[i] = new Uint8Array(keep.map(v => (removed?.[i] ?? []).some(r => wholeRatio(st(v.f0) - st(r), 0.7) > 0) ? 1 : 0));
     emit[i] = new Float64Array(keep.map((v, k) => {
       let e = TRACK.slope * (v.aperiodicity - ap[i]);
       // a shorter period (2×, 3× or 4× the frequency) that fits at least as well means this one is a sub-octave
-      if (keep.some(u => u !== v && u.aperiodicity <= v.aperiodicity + 0.02 && [2, 3, 4].some(m => Math.abs(st(u.f0) - pitch[i][k] - 12 * Math.log2(m)) < 0.7))) e += TRACK.subharmonic;
+      if (keep.some(u => u !== v && u.aperiodicity <= v.aperiodicity + 0.02 && wholeRatio(st(u.f0) - pitch[i][k], 0.7) > 0)) e += TRACK.subharmonic;
       return e;
     }));
   }
@@ -540,9 +545,9 @@ export function analyzeSignal(x: Float32Array, source: SourceInfo, cfg: Analysis
   const clarityVals: number[] = []; for (let i = 0; i < conf.length; i++) if (Number.isFinite(f0[i])) clarityVals.push(conf[i]);
   const pitchClarity = clarityVals.length ? median(clarityVals) : 0;
   if (!backgroundMeasured) qNotes.push('This recording has almost no pauses, so the background sound could not be measured; the rating is based on how clearly the pitch could be read.');
-  else if (snr < 15) qNotes.push('Background noise is high relative to the voice; pitch and timbre measurements are less reliable.');
-  if (clippingPct > 0.05) qNotes.push('Clipping detected: the recording was too loud at some point, which distorts timbre measurements.');
-  if (linToDb(peak) < -30) qNotes.push('Recording level is very low.');
+  else if (snr < 15) qNotes.push('The background is loud compared with the voice, so pitch and tone readings are less reliable.');
+  if (clippingPct > 0.05) qNotes.push('Some moments were too loud for the microphone and got distorted (clipping), which affects the tone readings.');
+  if (linToDb(peak) < -30) qNotes.push('The recording is very quiet.');
   if (voicedPct < 15) qNotes.push('Very little clearly pitched voice was found.');
   const rating: QualityReport['rating'] = backgroundMeasured
     ? (snr >= 25 && clippingPct < 0.05 && voicedPct >= 20 ? 'good' : snr >= 15 && clippingPct < 0.5 ? 'fair' : 'poor')
@@ -556,9 +561,9 @@ export function analyzeSignal(x: Float32Array, source: SourceInfo, cfg: Analysis
   const confVals: number[] = []; for (let i = 0; i < conf.length; i++) if (Number.isFinite(f0[i])) confVals.push(conf[i]);
   const meanConf = confVals.length ? mean(confVals) : 0;
   const reasons: string[] = [];
-  if (meanConf < 0.75) reasons.push('Pitch periodicity is weak in many frames (noise, breathiness or reverberation).');
-  if (pitch.voicedFrames < 300) reasons.push('Less than 3 seconds of reliably pitched audio.');
-  if (rating === 'poor') reasons.push('Recording quality rated poor.');
+  if (meanConf < 0.75) reasons.push('In many moments the pitch was hard to read (noise, a breathy voice or echo).');
+  if (pitch.voicedFrames < 300) reasons.push('Less than 3 seconds of the recording had a clear pitch.');
+  if (rating === 'poor') reasons.push('The recording quality is poor.');
   const confidence: Confidence = { meanVoicedConf: meanConf, level: reasons.length === 0 ? 'high' : reasons.length === 1 ? 'medium' : 'low', reasons };
 
   onProgress?.('Done', 1);

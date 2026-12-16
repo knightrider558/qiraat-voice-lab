@@ -12,6 +12,9 @@ What changed in each version of Qiraat Voice Lab, newest first.
 - **Recording assistant.** A five-second microphone check, plus warnings for no sound, low level, clipping, noise or interruptions.
 - **Import checks.** Clear messages for files that aren't audio or video, are empty, too large, too short, too long or silent.
 - **Colour themes.** Settings → Colours offers *Natural* (the default), *Bright* and *Ocean*, plus your own colours for the reciter, you, the highlight and the buttons. Text shades are worked out so everything stays readable, and the reciter / you colours were checked for colour-blind readers.
+- **Settings, redrawn.** One section at a time (*Look*, *Your voice*, *Practice feedback*, *Storage & backup*, *Check the app*, *About*) with a summary of each in the menu; voice-range presets, Strict ↔ Relaxed sliders with a live preview, ↺ on anything changed, and *Reset all settings*. *Check the app* reads 8 test notes on a tuner-style ruler.
+- **Voice details, in plain words.** A voice picker, where the voice sits on a keyboard strip, and the notes it holds; exact numbers folded away.
+- **Clear high notes** up to 880 Hz are now read at their true pitch.
 - **Safer link helper.** The local helper refuses links to your local network.
 - Cross-browser end-to-end test (Chrome and WebKit), and a Safari Private Browsing fix.
 

@@ -56,7 +56,7 @@ for (const name of want) {
     if (!(t1 - t0 >= 1)) throw new Error(`clock ${t0} s → ${t1} s after 2.6 s`); return `clock ${t0} s → ${t1} s after 2.6 s`;
   });
   await step('Explore details: pitch confidence and spectrogram', async () => {
-    await page.click('[data-testid=level-explore]'); await page.waitForSelector('.sheet:has-text("Pitch confidence")', { timeout: 20000 });
+    await page.click('[data-testid=level-explore]'); await page.waitForSelector('.sheet:has-text("How sure the pitch reading is")', { timeout: 20000 });
     if (!(await page.locator('.sheet:has-text("Spectrogram")').count())) throw new Error('no spectrogram'); await page.click('.sheet-head button:has-text("Close")');
   });
   await step('records a practice take and reviews it', async () => {
