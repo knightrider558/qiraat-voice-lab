@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="150" viewBox="0 0 1280 150" role="img" aria-label="100% on your device, no accounts or uploads, works offline, works on phone, tablet and desktop">
+<rect x="1.0" y="1" width="294" height="148" rx="22" fill="#fcfaf6" stroke="#e6dfd3" stroke-width="1.5"/>
+<rect x="28.0" y="34" width="5" height="82" rx="2.5" fill="#5e6b3a"/>
+<text x="52.0" y="84" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="44" fill="#2f3229">100%</text>
+<text x="54.0" y="112" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="16" fill="#7c7a6d">on your device</text>
+<rect x="329.0" y="1" width="294" height="148" rx="22" fill="#fcfaf6" stroke="#e6dfd3" stroke-width="1.5"/>
+<rect x="356.0" y="34" width="5" height="82" rx="2.5" fill="#b9694a"/>
+<text x="380.0" y="84" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="44" fill="#2f3229">0</text>
+<text x="382.0" y="112" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="16" fill="#7c7a6d">accounts or uploads</text>
+<rect x="657.0" y="1" width="294" height="148" rx="22" fill="#fcfaf6" stroke="#e6dfd3" stroke-width="1.5"/>
+<rect x="684.0" y="34" width="5" height="82" rx="2.5" fill="#5e6b3a"/>
+<text x="708.0" y="84" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="44" fill="#2f3229">Offline</text>
+<text x="710.0" y="112" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="16" fill="#7c7a6d">after the first visit</text>
+<rect x="985.0" y="1" width="294" height="148" rx="22" fill="#fcfaf6" stroke="#e6dfd3" stroke-width="1.5"/>
+<rect x="1012.0" y="34" width="5" height="82" rx="2.5" fill="#5e6b3a"/>
+<text x="1036.0" y="84" font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif" font-size="44" fill="#2f3229">Phone</text>
+<text x="1038.0" y="112" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="16" fill="#7c7a6d">tablet and desktop</text>
+</svg>

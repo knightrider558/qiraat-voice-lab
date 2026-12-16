@@ -1,35 +1,36 @@
 <div align="center">
 
-<img src="public/icon.svg" width="96" alt="Qiraat Voice Lab logo" />
-
-# Qiraat Voice Lab
-
-### See the voice. Understand the voice. Train your own voice.
-
-Learn Quran recitation by ear *and* by eye.<br/>
-Pick a reciter you love, see their melody note by note, then recite and see exactly where you matched.
-
-![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5e6b3a?style=flat-square)
-![Works offline](https://img.shields.io/badge/works-offline-8fa286?style=flat-square)
-![Private](https://img.shields.io/badge/your%20voice-stays%20on%20your%20device-b9694a?style=flat-square)
-
-[Get started](#get-started) · [What you can do](#what-you-can-do) · [Technical details](#technical-details)
+<img src="docs/images/banner.svg" alt="Qiraat Voice Lab: see the voice, understand the voice, train your own voice" width="100%" />
 
 <br/>
 
-<img src="docs/images/hero-compare.png" alt="The reciter's melody (green) and your recitation (orange) on one chart, with every note checked" width="100%" />
+![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5e6b3a?style=for-the-badge&labelColor=f7f3ec&color=5e6b3a)
+![Works offline](https://img.shields.io/badge/works-offline-8fa286?style=for-the-badge&labelColor=f7f3ec&color=8fa286)
+![Private](https://img.shields.io/badge/your%20voice-stays%20with%20you-b9694a?style=for-the-badge&labelColor=f7f3ec&color=b9694a)
 
-<sub>The reciter's melody (green) and your recitation (orange) on one chart, phrase by phrase.</sub>
+**[Get started](#get-started)** &nbsp;·&nbsp; **[What you can do](#what-you-can-do)** &nbsp;·&nbsp; **[Technical details](#technical-details)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 
 </div>
 
----
+<br/>
+
+<p align="center"><i>Learn Quran recitation by ear and by eye.<br/>Pick a reciter you love, see their melody note by note, then recite and see exactly where you matched.</i></p>
+
+<br/>
+
+<img src="docs/images/hero-compare.png" alt="The reciter's melody (green) and your recitation (orange) on one chart" width="100%" />
+
+<p align="center"><sub>The reciter's melody <b>(green)</b> and your recitation <b>(orange)</b> on one chart, phrase by phrase.</sub></p>
+
+<img src="docs/images/divider.svg" width="100%" alt="" />
 
 ## What is it?
 
 When you learn a recitation, you usually listen again and again and hope you heard the melody right. **Qiraat Voice Lab lets you see it.** It shows where the reciter's voice rises and falls, which notes they hold and for how long, and after you recite, where your voice went higher or lower than theirs, with simple tips to practise.
 
-No sign-up. No internet needed. Your recordings never leave your computer.
+<img src="docs/images/steps.svg" width="100%" alt="Listen, see, recite, improve" />
+
+<img src="docs/images/highlights.svg" width="100%" alt="100% on your device, no accounts or uploads, works offline, works on phone, tablet and desktop" />
 
 ## What you can do
 
@@ -120,6 +121,8 @@ Every recitation is saved, so you can go back, listen again and see how you are 
 > [!NOTE]
 > Qiraat Voice Lab compares **melody and timing only**, with one reciter. It cannot check Tajweed, makharij, pronunciation or whether a recitation is correct. Please learn those from a qualified teacher.
 
+<img src="docs/images/divider.svg" width="100%" alt="" />
+
 ## Get started
 
 1. Install [Node.js](https://nodejs.org) (version 18 or newer).
@@ -136,7 +139,7 @@ npm start
 
 Want to use YouTube links? Also install [yt-dlp](https://github.com/yt-dlp/yt-dlp) (on a Mac: `brew install yt-dlp`).
 
----
+<img src="docs/images/divider.svg" width="100%" alt="" />
 
 ## Technical details
 
@@ -291,3 +294,13 @@ v1 checks:
 Not yet tested: real recitation recordings with different microphones and rooms beyond the one clip used during development, Firefox, and Safari/iOS/Android on a physical device (WebKit was tested only in Playwright, without a microphone).
 
 </details>
+
+<br/>
+
+<div align="center">
+
+<img src="docs/images/divider.svg" width="100%" alt="" />
+
+<sub>Made with care for students of the Quran · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a></sub>
+
+</div>
